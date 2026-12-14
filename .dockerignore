@@ -1,0 +1,11 @@
+.git
+.env
+runtime
+research
+evidence
+tests
+docs
+__pycache__
+**/__pycache__
+*.zip
+node_modules

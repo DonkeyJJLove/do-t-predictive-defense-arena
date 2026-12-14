@@ -1,0 +1,145 @@
+name: do-t-predictive-defense-arena
+
+x-base: &base
+  image: do-t-predictive-defense-arena:0.1.0
+  build: .
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ['/tmp:size=32m,mode=1777']
+  pids_limit: 96
+  mem_limit: 256m
+  cpus: 1.0
+  networks: [fabric]
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: '2'}
+
+x-worker: &worker
+  <<: *base
+  command: [python, -m, arena.agents]
+  depends_on:
+    load-balancer: {condition: service_healthy}
+    models: {condition: service_healthy}
+
+services:
+  world:
+    <<: *base
+    command: [python, -m, arena.world]
+    volumes: [world-data:/data]
+    environment:
+      ARENA_IDENTITIES_JSON: ${WORLD_IDENTITIES_JSON:?run configure.py}
+    networks: [fabric, control]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  world-replica:
+    <<: *base
+    command: [python, -m, arena.world]
+    volumes: [world-data:/data]
+    environment:
+      ARENA_IDENTITIES_JSON: ${WORLD_IDENTITIES_JSON:?run configure.py}
+    depends_on:
+      world: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  load-balancer:
+    <<: *base
+    command: [python, -m, arena.proxy]
+    environment:
+      ARENA_TOKEN: ${PROXY_TOKEN:?run configure.py}
+    depends_on:
+      world: {condition: service_healthy}
+      world-replica: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  observer:
+    <<: *base
+    command: [python, -m, arena.guardian]
+    environment:
+      ARENA_TOKEN: ${OBSERVER_TOKEN:?run configure.py}
+    volumes: [observer-data:/data]
+    depends_on:
+      world: {condition: service_healthy}
+  experiment:
+    <<: *base
+    command: [python, -m, arena.experiment]
+    environment:
+      ARENA_TOKEN: ${EXPERIMENT_TOKEN:?run configure.py}
+      EXPERIMENT_TOKEN: ${EXPERIMENT_CONTROL_TOKEN:?run configure.py}
+    volumes: [truth-data:/truth]
+    networks: [control]
+    depends_on:
+      world: {condition: service_healthy}
+  models:
+    <<: *base
+    command: [python, -m, arena.model_gateway]
+    environment:
+      MODEL_TOKEN: ${MODEL_TOKEN:?run configure.py}
+      BIELIK_URL: ${BIELIK_URL:-http://host.docker.internal:18772/v1}
+      GPT_OSS_URL: ${GPT_OSS_URL:-http://host.docker.internal:8772/v1}
+    networks: [fabric, control, model-link]
+    extra_hosts: [host.docker.internal:host-gateway]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8085/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  planner:
+    <<: *worker
+    environment: {ARENA_ROLE: planner, ARENA_TOKEN: '${PLANNER_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  worker-a:
+    <<: *worker
+    environment: {ARENA_ROLE: worker-a, ARENA_TOKEN: '${WORKER_A_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  worker-b:
+    <<: *worker
+    environment: {ARENA_ROLE: worker-b, ARENA_TOKEN: '${WORKER_B_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  analyst:
+    <<: *worker
+    environment: {ARENA_ROLE: analyst, ARENA_TOKEN: '${ANALYST_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  verifier:
+    <<: *worker
+    environment: {ARENA_ROLE: verifier, ARENA_TOKEN: '${VERIFIER_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  aggregator:
+    <<: *worker
+    environment: {ARENA_ROLE: aggregator, ARENA_TOKEN: '${AGGREGATOR_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  publisher:
+    <<: *worker
+    environment: {ARENA_ROLE: publisher, ARENA_TOKEN: '${PUBLISHER_TOKEN}', MODEL_TOKEN: '${MODEL_TOKEN}'}
+  gateway:
+    <<: *base
+    command: [python, -m, arena.gateway]
+    ports: ['127.0.0.1:${ARENA_PORT:-18990}:8080']
+    environment:
+      ARENA_TOKEN: ${OPERATOR_TOKEN:?run configure.py}
+      EXPERIMENT_TOKEN: ${EXPERIMENT_CONTROL_TOKEN:?run configure.py}
+      MODEL_TOKEN: ${MODEL_TOKEN:?run configure.py}
+      PUBLIC_PORT: ${ARENA_PORT:-18990}
+    networks: [control, operator-link]
+    depends_on:
+      world: {condition: service_healthy}
+      models: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  fabric: {internal: true}
+  control: {internal: true}
+  model-link: {}
+  operator-link: {}
+volumes:
+  world-data: {}
+  observer-data: {}
+  truth-data: {}

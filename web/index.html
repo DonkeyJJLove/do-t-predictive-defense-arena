@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="DO-T Predictive Cyber Defense Arena — lokalne laboratorium obserwowalności, agentów i kontroli skutków.">
+  <title>DO-T · Predictive Defense Arena</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090f18'/%3E%3Cpath d='M32 9 52 21v23L32 56 12 44V21Zm0 0v24m20-12L32 33 12 21m20 12v23' fill='none' stroke='%2379e8c9' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 0v10m9-5-9 5-9-5m9 5v10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 1 7M20 3v5h-5"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#workspace">Przejdź do laboratorium</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="DO-T Predictive Cyber Defense Arena — strona główna">
+      <span class="brand-mark"><svg><use href="#i-cube"/></svg></span>
+      <span class="brand-name">DO-T<span class="brand-divider">/</span><strong>ARENA</strong></span>
+    </a>
+    <span class="topbar-description">PREDICTIVE CYBER DEFENSE</span>
+    <div class="topbar-right">
+      <span class="isolation-label"><svg><use href="#i-shield"/></svg> Laboratorium lokalne</span>
+      <span class="connection" id="connection" data-status="connecting"><span class="status-light"></span><span id="connection-label">Łączenie…</span></span>
+      <button class="icon-button" id="help-button" title="Jak czytać laboratorium" aria-label="Jak czytać laboratorium"><svg><use href="#i-info"/></svg></button>
+    </div>
+  </header>
+
+  <main id="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="tiny-square"></span> LABORATORIUM OBSERWOWALNOŚCI</p>
+        <h1 id="page-title">Od śladu do decyzji.</h1>
+        <p class="intro-copy">Agenci, dowody i obrona — w jednej przestrzeni.</p>
+      </div>
+      <div class="run-stamp">
+        <span class="eyebrow">BIEŻĄCY PRZEBIEG</span>
+        <span id="run-title" class="mono">Oczekiwanie na próbę</span>
+        <span class="run-state" id="run-state">Brak aktywnego procesu</span>
+      </div>
+    </section>
+
+    <div id="notice" class="notice" role="alert" hidden><svg><use href="#i-info"/></svg><span id="notice-message"></span><button class="icon-button" id="notice-dismiss" aria-label="Zamknij komunikat"><svg><use href="#i-close"/></svg></button></div>
+
+    <section class="metric-strip" aria-label="Pomiary aktualnego zakresu">
+      <article class="metric-card"><span id="metric-events-label">Zdarzenia w oknie</span><div><strong id="metric-events">—</strong><svg><use href="#i-signal"/></svg></div><small id="metric-events-note">Źródłowe obserwacje procesu</small></article>
+      <article class="metric-card"><span>Procesy zakończone</span><div><strong id="metric-tasks">—</strong><svg><use href="#i-check"/></svg></div><small id="metric-tasks-note">Potwierdzone materialnym skutkiem</small></article>
+      <article class="metric-card"><span id="metric-actions-label">Decyzje polityki</span><div><strong id="metric-actions">—</strong><svg><use href="#i-shield"/></svg></div><small id="metric-actions-note">Decyzje mechanizmu polityki</small></article>
+      <article class="metric-card"><span id="metric-lead-label">Wyprzedzenie decyzji</span><div><strong id="metric-lead">—</strong><span class="metric-unit" id="metric-lead-unit"></span></div><small id="metric-lead-note">Według pomiaru chronionego procesu</small></article>
+    </section>
+
+    <div class="lab-layout">
+      <aside class="left-column" aria-label="Sterowanie próbą i warstwy">
+        <section class="panel control-panel" aria-labelledby="control-heading">
+          <div class="panel-heading"><h2 id="control-heading">Sterowanie próbą</h2><span class="panel-index">01</span></div>
+          <form id="run-form">
+            <label for="mode">Konfiguracja obserwatora</label>
+            <select id="mode" name="mode">
+              <option value="preventive">Obrona wyprzedzająca</option>
+              <option value="adaptive">Aktywne pomiary + adaptacja</option>
+              <option value="predictive">Cyklometr + predykcja</option>
+              <option value="relational">Metastruktury relacyjne</option>
+              <option value="indexed">Indeksy + deduplikacja</option>
+              <option value="full">Pełny monitoring</option>
+            </select>
+            <p class="field-note" id="mode-description">Dowody i niezmienniki sterują zatwierdzeniem skutku.</p>
+            <div class="field-row">
+              <div><label for="task-count">Procesy</label><input id="task-count" name="tasks" type="number" min="1" max="128" step="1" value="4" required></div>
+              <div><label for="pace">Tempo</label><select id="pace" name="pace"><option value="1400">Spokojne</option><option value="500" selected>Normalne</option><option value="60">Szybkie</option></select></div>
+            </div>
+            <label class="toggle-row" for="use-model"><span><strong>Lokalny model AI</strong><small id="model-status">Sprawdzanie dostępności…</small></span><input id="use-model" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span></label>
+            <div class="model-picker" id="model-picker" hidden><label for="model-alias">Model dla nowej próby</label><select id="model-alias"><option value="bielik">Bielik</option></select></div>
+            <button type="submit" id="start-run" class="button primary"><svg><use href="#i-play"/></svg><span>Uruchom próbę</span><svg class="end-icon"><use href="#i-arrow"/></svg></button>
+            <button type="button" id="stop-run" class="button quiet stop-button" disabled><svg><use href="#i-stop"/></svg>Zatrzymaj procesy</button>
+          </form>
+          <div class="run-picker"><label for="run-select">Zapisane przebiegi</label><select id="run-select"><option value="">Bieżący przebieg</option></select></div>
+        </section>
+
+        <section class="panel layer-panel" aria-labelledby="layers-heading">
+          <div class="panel-heading"><h2 id="layers-heading">Metawarstwy</h2><button class="text-button" id="all-layers">Wszystkie</button></div>
+          <div id="layer-list" class="layer-list" role="group" aria-label="Filtruj warstwę"></div>
+          <p class="panel-footnote">Wybierz warstwę, aby skupić obserwację.</p>
+        </section>
+
+        <section class="panel agent-panel" aria-labelledby="agents-heading">
+          <div class="panel-heading"><h2 id="agents-heading">Własne agenty</h2><span class="count-badge" id="agent-count">—</span></div>
+          <div class="agent-list" id="agent-list"><p class="empty-small">Tożsamości pojawią się po uruchomieniu systemu.</p></div>
+          <div class="model-usage" id="model-usage"></div>
+        </section>
+      </aside>
+
+      <section class="center-column" aria-label="Przestrzeń obserwacyjna i historia">
+        <section class="panel scene-panel" aria-labelledby="scene-heading">
+          <div class="scene-topline">
+            <div><span class="eyebrow">M0 — M6</span><h2 id="scene-heading">Metaprzestrzeń</h2></div>
+            <div class="scene-status"><span class="status-light" id="view-light"></span><span id="view-mode-label">NA ŻYWO</span></div>
+          </div>
+          <div class="scene-wrapper" id="scene-wrapper">
+            <canvas id="scene" tabindex="0" aria-label="Interaktywna przestrzeń 3D metawarstw. Obrót przez przeciąganie, kółko zmienia skalę. Wybierz obiekt, aby odczytać dowody."></canvas>
+            <div class="scene-empty" id="scene-empty"><span class="empty-orbit" aria-hidden="true"><svg><use href="#i-cube"/></svg></span><h3>Przestrzeń czeka na obserwacje</h3><p>Uruchom próbę. Każdy obiekt będzie odpowiadał rzeczywistemu zapisowi laboratorium.</p></div>
+            <div class="scene-tools" role="group" aria-label="Kamera przestrzeni 3D">
+              <button class="icon-button" id="fit-scene" title="Dopasuj widok (Home)" aria-label="Dopasuj widok"><svg><use href="#i-focus"/></svg></button>
+              <button class="icon-button" id="rotate-scene" title="Widok przestrzenny" aria-label="Przywróć widok przestrzenny"><svg><use href="#i-cube"/></svg></button>
+              <button class="icon-button" id="zoom-in" title="Przybliż" aria-label="Przybliż"><svg><use href="#i-plus"/></svg></button>
+              <button class="icon-button" id="zoom-out" title="Oddal" aria-label="Oddal"><svg><use href="#i-minus"/></svg></button>
+            </div>
+            <div class="scene-caption"><span id="scene-object-count">0 obiektów</span><span id="scene-focus-label">Wszystkie warstwy</span></div>
+          </div>
+          <div class="scene-legend" aria-label="Znaczenie stylów obiektów">
+            <span><i class="legend-dot observed"></i>Zaobserwowane</span><span><i class="legend-dot predicted"></i>Prognoza / hipoteza</span><span><i class="legend-dot uncertain"></i>Nierozstrzygnięte</span><span><i class="legend-dot blocked"></i>Naruszenie / blokada</span>
+          </div>
+          <div class="scene-hint"><span>Przeciągnij, aby obrócić · Shift: przesuń · Kółko: skala</span><span class="source-credit">Geometria <strong>0!n</strong></span></div>
+        </section>
+
+        <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+          <div class="timeline-header"><div><h2 id="timeline-heading">Historia wiedzy obserwatora</h2><p id="timeline-description">Widok zawiera informacje dostępne do wskazanego zapisu.</p></div><button class="button compact" id="toggle-live"><svg><use href="#i-pause"/></svg><span>Zatrzymaj widok</span></button></div>
+          <div class="timeline-control"><span class="timeline-label mono" id="timeline-start">#0</span><input id="timeline" type="range" min="0" max="0" step="1" value="0" aria-label="Granica dostępnej wiedzy według numeru zapisu" disabled><span class="timeline-label mono" id="timeline-end">#0</span></div>
+          <div class="timeline-footer"><span id="timeline-position">Brak zarejestrowanych zdarzeń</span><span id="snapshot-time" class="mono">—</span></div>
+        </section>
+
+        <section class="panel event-panel" aria-labelledby="events-heading">
+          <div class="panel-heading"><h2 id="events-heading">Strumień zdarzeń</h2><span class="panel-tag" id="event-range">DANE ŹRÓDŁOWE</span></div>
+          <div class="event-list" id="event-list" aria-label="Wybierz zapis do inspekcji"><p class="empty-small">Oczekiwanie na pierwszy zapis instrumentacji.</p></div>
+        </section>
+      </section>
+
+      <aside class="panel inspector" aria-label="Inspekcja danych i kwalifikacja">
+        <div class="inspector-heading"><div><span class="eyebrow">ŚLAD ROZSTRZYGNIĘCIA</span><h2>Inspektor</h2></div><button class="icon-button" id="clear-selection" title="Usuń zaznaczenie" aria-label="Usuń zaznaczenie"><svg><use href="#i-close"/></svg></button></div>
+        <div class="inspector-tabs" role="tablist" aria-label="Widoki inspektora">
+          <button role="tab" id="tab-object" aria-selected="true" aria-controls="pane-object" data-tab="object">Obiekt</button>
+          <button role="tab" id="tab-evidence" aria-selected="false" aria-controls="pane-evidence" data-tab="evidence" tabindex="-1">Dowody</button>
+          <button role="tab" id="tab-quality" aria-selected="false" aria-controls="pane-quality" data-tab="quality" tabindex="-1">Jakość</button>
+          <button role="tab" id="tab-adaptation" aria-selected="false" aria-controls="pane-adaptation" data-tab="adaptation" tabindex="-1">Adaptacja</button>
+        </div>
+        <div class="inspector-content">
+          <section id="pane-object" role="tabpanel" aria-labelledby="tab-object"><div id="object-detail"></div></section>
+          <section id="pane-evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+            <label class="search-field"><svg><use href="#i-search"/></svg><input id="object-search" type="search" placeholder="ID, nazwa, warstwa…" aria-label="Szukaj w obiektach aktualnego zakresu"></label>
+            <p class="field-note">Obiekty dostępne w wybranym momencie. Wybierz, aby otworzyć źródła.</p>
+            <div id="object-list" class="object-list"></div>
+            <button class="button secondary full-width" id="export-evidence"><svg><use href="#i-download"/></svg>Pobierz materiał dowodowy</button>
+          </section>
+          <section id="pane-quality" role="tabpanel" aria-labelledby="tab-quality" hidden><div id="qualification-detail"></div><button class="button secondary full-width" id="show-truth" disabled><svg><use href="#i-eye"/></svg>Ujawnij prawdę po próbie</button><p class="field-note">Osobny widok referencyjny. Nie zmienia wcześniejszego stanu wiedzy obserwatora.</p></section>
+          <section id="pane-adaptation" role="tabpanel" aria-labelledby="tab-adaptation" hidden><p class="field-note section-note">Zmiany organizacji obserwacji wymagają pomiaru i rewalidacji. Polityka bezpieczeństwa pozostaje poza uprawnieniami modelu.</p><div id="version-list"></div><button class="button secondary full-width" id="adapt-button" disabled><svg><use href="#i-refresh"/></svg>Oceń kolejną wersję</button></section>
+        </div>
+        <div class="inspector-footer"><svg><use href="#i-shield"/></svg><span>Model proponuje. Polityka egzekwuje.</span></div>
+      </aside>
+    </div>
+
+    <footer class="page-footer"><span><span class="tiny-square"></span> DO-T · Ślady wykonania, hipotezy i kontrola skutku</span><div><span id="last-updated">Brak synchronizacji</span><button class="text-button danger-text" id="reset-data">Nowy zakres roboczy</button></div></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">Szczegóły</h2><button class="icon-button" id="dialog-close" aria-label="Zamknij okno"><svg><use href="#i-close"/></svg></button></div><div id="dialog-body"></div></dialog>
+  <noscript><div class="noscript">Interaktywna inspekcja laboratorium wymaga JavaScript. API i zapisane materiały dowodowe pozostają oddzielnymi źródłami danych.</div></noscript>
+</body>
+</html>

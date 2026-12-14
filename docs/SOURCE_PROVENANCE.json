@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-14",
+  "scope": "copied upstream modules and preserved upstream license only",
+  "author": "Sebastian Wieremiejczyk (DonkeyJJLove)",
+  "files": [
+    {
+      "source": "DonkeyJJLove/ai-observability-cyclometer",
+      "commit": "3126a7059e9420461f9697f35c01369f6e492d2b",
+      "original_path": "labs/adaptive_observability/metastructure.py",
+      "original_blob_sha1": "1d3c9f3145776fa96c7adcfb347c447170f8fb28",
+      "source_sha256": "311d82bed56f3ceba2ec45e68f712d48ebb01e2889c124b3781307c7490ea6a4",
+      "source_url": "https://github.com/DonkeyJJLove/ai-observability-cyclometer/blob/3126a7059e9420461f9697f35c01369f6e492d2b/labs/adaptive_observability/metastructure.py",
+      "local_path": "vendor/aioc/labs/adaptive_observability/metastructure.py",
+      "local_sha256": "311d82bed56f3ceba2ec45e68f712d48ebb01e2889c124b3781307c7490ea6a4",
+      "byte_identical": true,
+      "adaptation": "none; integration wrappers are separate files"
+    },
+    {
+      "source": "DonkeyJJLove/0n",
+      "commit": "09e12648928c26bdfd46d57862b8f630b7c89d5d",
+      "original_path": "src/lion_studio/web/renderer.js",
+      "original_blob_sha1": "3038e7b15ea0c8ec314c98d3687783841834a41a",
+      "source_sha256": "dfb993876d831c732b200707933aafc5faf72216de060eabce13c0b52ee41b39",
+      "source_url": "https://github.com/DonkeyJJLove/0n/blob/09e12648928c26bdfd46d57862b8f630b7c89d5d/src/lion_studio/web/renderer.js",
+      "local_path": "web/renderer.js",
+      "local_sha256": "dfb993876d831c732b200707933aafc5faf72216de060eabce13c0b52ee41b39",
+      "byte_identical": true,
+      "adaptation": "none; integration wrappers are separate files"
+    },
+    {
+      "source": "DonkeyJJLove/ai-observability-cyclometer",
+      "commit": "3126a7059e9420461f9697f35c01369f6e492d2b",
+      "original_path": "LICENSE",
+      "original_blob_sha1": "fa70f2822d887d5d599ab7159fbff6392103c3db",
+      "source_sha256": "566b89450474a70d32ba6ebdfef748c96bbcfec774dc011864ee934478765086",
+      "source_url": "https://github.com/DonkeyJJLove/ai-observability-cyclometer/blob/3126a7059e9420461f9697f35c01369f6e492d2b/LICENSE",
+      "local_path": "vendor/aioc/LICENSE",
+      "local_sha256": "566b89450474a70d32ba6ebdfef748c96bbcfec774dc011864ee934478765086",
+      "byte_identical": true,
+      "adaptation": "none; integration wrappers are separate files"
+    }
+  ],
+  "license_notes": {
+    "aioc": "Research-use source license preserved verbatim in vendor/aioc/LICENSE. No broader relicensing.",
+    "0n": "No project-wide root license at reviewed commit; own-author component included pursuant to the explicit author instruction to integrate and publish this laboratory. No inferred license for unrelated Studio components.",
+    "other_repositories": "Methodology/source review, not vendored runtime. Models and dependencies retain their own terms."
+  }
+}

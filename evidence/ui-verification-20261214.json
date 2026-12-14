@@ -1,0 +1,157 @@
+{
+  "checks": [
+    {
+      "name": "live_data_connected",
+      "pass": true
+    },
+    {
+      "name": "selected_run_available",
+      "pass": true
+    },
+    {
+      "name": "selected_run_loaded",
+      "pass": true
+    },
+    {
+      "name": "seven_layers_and_source_objects",
+      "pass": true
+    },
+    {
+      "name": "completed_task_metric",
+      "pass": true,
+      "expected": {
+        "completed": 22,
+        "total": 22
+      },
+      "actual": "22 / 22"
+    },
+    {
+      "name": "layer_selection",
+      "pass": true
+    },
+    {
+      "name": "evidence_inspector_populated",
+      "pass": true
+    },
+    {
+      "name": "source_object_inspection",
+      "pass": true
+    },
+    {
+      "name": "hypothesis_evidence_search",
+      "pass": true
+    },
+    {
+      "name": "m4_hypotheses_have_real_records",
+      "pass": true
+    },
+    {
+      "name": "unestimated_probabilities_not_fabricated",
+      "pass": true
+    },
+    {
+      "name": "numeric_source_reference_resolves_to_observed_record",
+      "pass": true
+    },
+    {
+      "name": "expanded_evidence_survives_live_poll",
+      "pass": true
+    },
+    {
+      "name": "historical_view_matches_snapshot",
+      "pass": true
+    },
+    {
+      "name": "historical_event_count_cutoff",
+      "pass": true,
+      "cutoff": 10194,
+      "expected": 1237,
+      "actual": 1237
+    },
+    {
+      "name": "historical_view_prevents_new_run_command",
+      "pass": true
+    },
+    {
+      "name": "return_to_live",
+      "pass": true
+    },
+    {
+      "name": "truth_available_after_close",
+      "pass": true
+    },
+    {
+      "name": "reference_truth_dialog",
+      "pass": true
+    },
+    {
+      "name": "mobile_no_horizontal_overflow",
+      "pass": true
+    }
+  ],
+  "initial": {
+    "title": "DO-T · Predictive Defense Arena",
+    "connection": "Połączono",
+    "run": "run-879fcf2498774df6",
+    "runState": "Zakończone · Obrona wyprzedzająca",
+    "events": "1336",
+    "tasks": "22 / 22",
+    "objects": "116 / 170 obiektów · 38 relacji",
+    "canvas": {
+      "width": 952,
+      "height": 650
+    },
+    "agentCount": "7",
+    "models": "bielik"
+  },
+  "historical": {
+    "view": "HISTORIA #10194",
+    "position": "Zatrzymana historia · wiedza do zapisu #10194",
+    "runState": "W toku · Obrona wyprzedzająca",
+    "events": "1237",
+    "visibleSequences": [
+      10194,
+      10193,
+      10192,
+      10191,
+      10190,
+      10189,
+      10188,
+      10187,
+      10186,
+      10185,
+      10184,
+      10183,
+      10182,
+      10181,
+      10180,
+      10179,
+      10178,
+      10177,
+      10176,
+      10175,
+      10174,
+      10173,
+      10172,
+      10171,
+      10170,
+      10169,
+      10168,
+      10167,
+      10166,
+      10165,
+      10164,
+      10163
+    ],
+    "startDisabled": true
+  },
+  "mobile": {
+    "bodyWidth": 390,
+    "viewport": 390,
+    "canvasWidth": 358,
+    "controlsVisible": true
+  },
+  "errors": [],
+  "httpErrors": [],
+  "passed": true
+}

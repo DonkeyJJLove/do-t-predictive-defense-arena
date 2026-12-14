@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "container runtime source; excludes local secrets, data, tests and research results",
+  "files": {
+    "Dockerfile": "088080d661258a1ec9015447df17f4689f32501b4f45808a0938144b4f34509f",
+    "arena/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "arena/adjudication.py": "f962301b4231dd8a8eb8e57538e0e9e4d495ca858077b108043e17aabfa09413",
+    "arena/agents.py": "b78b8b719b14dbf7bfb8793beea10c45971ae1879cb4ba4bfb4f2230c88139e1",
+    "arena/common.py": "9c39df193f70f40f4567a5d1b819175e9491a0695ad94f9f52849c42f7ad89de",
+    "arena/experiment.py": "c270aa36238c7418a0a39a1dc641d7d8f045dc23ec474262f47d0539fa773a38",
+    "arena/gateway.py": "f53a5c0c6706b48648b0a75d6d451405552fe5b684e92663fe824601cee838b3",
+    "arena/guardian.py": "8fddac1ade31630ba8eefeea63966a00880c5ada462c20362f429b22a1fa402d",
+    "arena/model_gateway.py": "f912f8ea5c0552023551eef1bc288bda72b6434af7a548b2bad0b5319ac7b19c",
+    "arena/observer.py": "f3aad3287d36ab990bc2ae1c4a0a05e57c50f1f13427ed5d35ad12803c98b7d3",
+    "arena/proxy.py": "1eacff9eea52a25e961a09be0852b0df2a3e78f2ab217b8e3eff1aecf6e5987a",
+    "arena/storage.py": "e13d3e87a8ff43499a0895da89a0cad191a2e046f17733d1b69c71db276f6e82",
+    "arena/world.py": "ab8b900b35235798e6a080a2387ddf41a9f6b64a715b9931b2c20f4cd4200b0d",
+    "compose.yaml": "74e9c3cad1d1724dd13cf728dbd540537e88640261922592bf0505f98cb3b111",
+    "vendor/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/aioc/LICENSE": "566b89450474a70d32ba6ebdfef748c96bbcfec774dc011864ee934478765086",
+    "vendor/aioc/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/aioc/labs/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/aioc/labs/adaptive_observability/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/aioc/labs/adaptive_observability/metastructure.py": "311d82bed56f3ceba2ec45e68f712d48ebb01e2889c124b3781307c7490ea6a4",
+    "web/app.js": "f4d399f1449cf5df23ca562f71f997f060d64a3eb032167186ecb1ddd06bba5a",
+    "web/index.html": "f932c879f0ffb5712ca321e19779e69717f9bfa08eb1575b711e357b3090d451",
+    "web/renderer.js": "dfb993876d831c732b200707933aafc5faf72216de060eabce13c0b52ee41b39",
+    "web/style.css": "e719a140e76e5eda84f7ac520169d3d57a0b23e1e7b586be265ecbc71a773dc7"
+  },
+  "sha256": "b1d229118738e43f576533fe08cd7b012dea62817ed5e2bde16cbb1bdff59f9a"
+}

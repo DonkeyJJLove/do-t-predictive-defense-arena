@@ -1,0 +1,33 @@
+name: Arena verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/verify_sources.py
+      - run: python scripts/verify_evidence.py
+      - run: python scripts/verify_blind_evidence.py
+      - run: node --check web/app.js && node --check web/renderer.js
+      - run: python scripts/configure.py && docker compose config --quiet
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/configure.py
+      - run: docker compose build world && docker compose up -d --no-build --wait --wait-timeout 180
+      - run: python scripts/campaign.py --url http://127.0.0.1:18990 --modes full,indexed,preventive --tasks 11 --seed 31871 --timeout 240
+      - if: always()
+        run: docker compose down

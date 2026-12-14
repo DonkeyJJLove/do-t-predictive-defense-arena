@@ -1,0 +1,12 @@
+.env
+runtime/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.sqlite*
+*.log
+*.zip
+.browser-profile/
+evidence/private/
+.pytest_cache/
