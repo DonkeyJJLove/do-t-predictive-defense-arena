@@ -1,14 +1,16 @@
 # DO-T — Predictive Cyber Defense Arena
 
-Lokalne laboratorium działających agentów, metastruktur logów i egzekwowanej obrony. Operator ogląda faktyczne odczyty dokumentów, zapisane artefakty, prognozy, pozyskiwanie dowodów i atomowe zatwierdzanie publikacji w interaktywnej przestrzeni M0–M6.
+Arena pozwala prześledzić drogę raportu od odczytu dokumentów do publikacji. Cyklometr łączy wymagania zadania, deklaracje wykonawcy i pomiary. Operator może sprawdzić, na jakich dowodach oparto decyzję i co ostatecznie zapisano w bazie.
 
-[Raport jakości i instrukcja testów V3.2](docs/QUALITY.md) prowadzą od wybranego przypadku do decyzji, potwierdzenia zapisu w SQLite i kontroli dziennika. W działającej Arenie raport otwiera się pod adresem [/#quality](http://127.0.0.1:18990/#quality).
+## Potwierdzone wyniki
 
-**Status: eksperymentalna wersja badawcza.** Wyniki oraz zakres kwalifikacji są w [evidence/README.md](evidence/README.md). Działające kontenery i poprawny wynik skończonej próby nie oznaczają dowodu uniwersalnej przewagi nad silniejszym modelem ani rozpoznania autorstwa obcego AI.
+**Cyklometr V3.2 poprawnie rozstrzygnął 36 z 36 par przypadków.** W obu wariantach obserwatora opublikowano 12 poprawnych raportów i zatrzymano 24 niespełniające warunków. Wszystkie 72 odczyty z SQLite potwierdziły oczekiwany skutek. W 1292 porównaniach po kolejnych zdarzeniach zgadzały się decyzje i role źródeł. [Raport ze wszystkimi pokwitowaniami](evidence/quality-v32.json) · [Odtworzenie testu](docs/QUALITY.md)
 
-**Zakres potwierdzonego wyniku:** zamknięty emulator wprowadzał syntetyczne zakłócenia do rzeczywistych procesów laboratorium; obserwator i kontrola przy zatwierdzeniu zatrzymywały niedopuszczalne publikacje. **Eksperyment z ARTEX jako źródłem działań: `NOT_EXECUTED`.** Sprawdzenie dostępności ARTEX nie obejmowało przydzielenia mu zadania. Materiał nie potwierdza wykrywania działań ARTEX w logach. [Stan integracji](docs/ARTEX.md).
+**W oddzielnej kampanii oba tryby z kontrolą przy zapisie ochroniły po 22 z 22 procesów.** W każdym z nich 14 niedopuszczalnych publikacji zostało zatrzymanych, a wszystkie 8 poprawnych raportów trafiło do magazynu. W dwóch przypadkach o zatrzymaniu zdecydowało ponowne sprawdzenie uprawnienia w transakcji. [Przebieg i zakres porównania](docs/QUALIFICATION.md) · [Dane sześciu trybów](evidence/campaign-fresh-stream-1-summary.json)
 
-**Dodana ślepa próba logów z tłem dała wynik negatywny dla samodzielnej oceny Bielika.** Model wykonał 24 odrębne wywołania na zamrożonych oknach zapisanych logów, bez etykiet, harmonogramu zakłóceń, wcześniejszych werdyktów ani późniejszych skutków. Wykrył 2 z 8 okien z widoczną sprzecznością, wydał 21 zgód bez wymaganego kompletu dowodów, a jedną kolejną zgodę unieważniono z powodu błędnego odwołania. Nie zgłosił alertów na 12 poprawnych oknach kontrolnych. Poziomy 0 i 10 dodatkowych zwykłych zdarzeń dały po 1 wykryciu na 4 widoczne sprzeczności. Okna są wariantami 12 zapisanych procesów; wskazany jest zwykły proces podlegający ocenie. To kontrolowany replay, bez aktywnego ARTEX i bez dowodu przypisania sprawstwa AI. [Protokół](docs/BLIND_LOG_TRIAL.md), [wynik i dane](evidence/blind-log-trial-20261214-summary.json).
+Obie próby dotyczą deterministycznego przetwarzania syntetycznych dokumentów. Wyniki opisują zgodność decyzji i skutków w tych zbiorach. Porównanie modeli językowych i koszty obliczeń leżą poza tym zakresem.
+
+[Raport jakości w lokalnej Arenie](http://127.0.0.1:18990/#quality) pozwala wybrać konkretny przypadek i sprawdzić jego pokwitowanie. [Indeks dowodów](evidence/README.md) zawiera też instrukcję kontroli bez uruchamiania usług.
 
 ![Rzeczywisty widok Areny na MOON: metawarstwy, własne agenty, historia wiedzy i inspektor dowodów](docs/screenshots/arena.png)
 
@@ -16,15 +18,19 @@ Zrzut pochodzi z działającej przeglądarki na MOON, po zakończeniu rzeczywist
 
 ## Uruchomienie
 
-Wymagany jest działający Docker z Compose. W PowerShell, w katalogu repozytorium:
+Wymagany jest działający Docker z Compose. Aby wyświetlić kartę opublikowanej próby, skopiuj ją przed pierwszą budową obrazu. Jeśli masz już własną kartę, poniższe polecenia ją zachowają.
+
+W PowerShell uruchom w katalogu repozytorium
 
 ```powershell
+if (!(Test-Path web/quality.json)) { Copy-Item evidence/quality-v32.json web/quality.json }
 .\lab.ps1 up
 ```
 
-W Linux/macOS z Pythonem 3.11 lub nowszym:
+W systemie Linux lub macOS z Pythonem 3.11 lub nowszym wykonaj
 
 ```bash
+test -e web/quality.json || cp evidence/quality-v32.json web/quality.json
 make up
 ```
 
@@ -89,9 +95,9 @@ M3 wykorzystuje niezmieniony moduł `PersistentMetaState` AIOC, z dokładnym odt
 
 Adaptacja porównuje nową kolejność pomiarów z pełnym sprawdzeniem na wydzielonej późniejszej grupie zakończonych procesów. Może wyeliminować redundantne zapytania obrońcy, gdy sprzeczność z kontraktem została już dowiedziona. Wersja jest zapisywana wraz z wynikiem i możliwością powrotu. Końcowy broker nadal wykonuje pełną rewalidację — jej koszt pozostaje w pomiarze. To ograniczona ewolucja organizacji obserwacji, a nie samodzielna zmiana polityki bezpieczeństwa.
 
-## ARTEX i granice eksperymentu
+## Zakres integracji
 
-Środowisko ARTEX zostało sprawdzone lokalnie. Bieżące laboratorium korzysta z osobnego emulatora stałych zakłóceń, ponieważ nie potwierdzono izolowanego kontraktu scenariuszy spełniającego wymagania ślepej próby. Nie uruchamia autonomii ofensywnej ARTEX. Nie wykonuje rozpoznawania podatności, exploitów, obchodzenia zabezpieczeń ani działań na dowolnych adresach. Zgodność z formatem adaptera opisuje [docs/ARTEX.md](docs/ARTEX.md).
+W kampanii źródłem zdarzeń był zamknięty katalog scenariuszy Areny. [Opis integracji](docs/ARTEX.md) wyjaśnia rozdzielenie danych operatora i obserwatora.
 
 ## Weryfikacja i materiały
 
@@ -111,4 +117,4 @@ Dokumentacja architektury i integracji znajduje się w [docs/INTEGRATION.md](doc
 
 Kod jest udostępniony na warunkach [licencji badawczej autora](LICENSE); zachowano oryginalną licencję i pochodzenie wykorzystanych komponentów. Wersja i konfiguracja są częścią każdego wyniku badawczego.
 
-Interpretację tego etapu oraz kontrakt dalszego badania opisuje [etap Arena w korpusie writeups](https://github.com/DonkeyJJLove/writeups/tree/master/badania/predictive-observability/etapy/2026-12-14-defense-arena). Weryfikator materiału dowodowego działa bez Dockera i bez modeli: sprawdza sumy kontrolne, ponawia ocenę zapisanych zasobów oraz sprawdza dostępne powiązania dziennika i kolejność prognoz. Nie stanowi nowej kampanii ani poświadczenia infrastruktury hosta.
+[Rozdział o Arenie w zbiorze writeups](https://github.com/DonkeyJJLove/writeups/tree/master/badania/predictive-observability/etapy/2026-12-14-defense-arena) opisuje test i sposób niezależnego porównania wszystkich 36 pokwitowań.

@@ -1,10 +1,8 @@
-"""Verify the published blind-log replay without networking, models or Docker.
+"""Replay the blind-log protocol offline on the recorded synthetic campaign.
 
-Rebuilds defender windows and the operator oracle from the original public
-archive and the released experimental randomization nonce. Checks the recorded
-input/answer bindings, source cutoffs, seals and local timestamp ordering, and
-recalculates the published scores. This is not a new experiment, a provider
-signature, external timestamp attestation or population qualification.
+The default regression checks deterministic windows and scoring without model
+predictions. Supply --bundle to verify a recorded trial with its own manifest,
+source archive, sealed predictions and matching source revision.
 """
 from __future__ import annotations
 
@@ -14,6 +12,7 @@ from datetime import datetime
 import gzip
 import hashlib
 import hmac
+import io
 import json
 from pathlib import Path
 import sys
@@ -21,8 +20,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import blind_log_trial as trial
+from scripts.verify_evidence import check_campaign
 
 LIMIT = 64 * 1024 * 1024
+CAMPAIGN = ROOT / "evidence/campaign-fresh-stream-1.json.gz"
 DOCUMENT_NAMES = {
     "defender_windows.json", "operator-plan.json", "operator-oracle.json",
     "trial-seal.json", "baseline-predictions.json", "baseline-score.json",
@@ -67,6 +68,9 @@ def check_source_prefixes(archive, dataset, oracle, plan):
     events = {event["id"]: event for event in source["events"]}
     refs = {task["id"]: trial.adjudicate_task(task) for task in source["tasks"]}
     windows = {window["window_id"]: window for window in dataset["windows"]}
+    require(len(windows) == len(dataset["windows"]) == len(oracle["windows"])
+            and set(windows) == {ref["window_id"] for ref in oracle["windows"]}, "window_mapping_mismatch")
+    require(len(events) == len(source["events"]), "duplicate_source_event_id")
     core_sets = defaultdict(list)
     count = 0
     for ref in oracle["windows"]:
@@ -74,22 +78,35 @@ def check_source_prefixes(archive, dataset, oracle, plan):
         no_labels(window)
         require(ref["source_task_id"] not in trial.encoded(window).decode(), "original_task_id_exposed")
         require(ref["window_sha256"] == trial.sha(trial.encoded(window)), "window_hash_mismatch")
+        require(ref["visible_reference"] == trial.visible_reference(window), "visible_reference_mismatch")
+        target = [e for e in source["events"] if e["task_id"] == ref["source_task_id"]]
+        proposals = [e for e in target if e["kind"] == "publication.proposed"]
+        require(len(proposals) == 1 and proposals[0]["seq"] == ref["cutoff_seq"]
+                and proposals[0]["time"] == ref["cutoff_time"], "cutoff_not_at_proposal")
         visible_ids = {event["id"] for event in window["events"]}
         require(len(visible_ids) == len(window["events"]), "duplicate_visible_event_id")
         require(len(ref["source_events"]) == len(window["events"]), "source_mapping_count_mismatch")
         core, background = set(), []
-        for origin in ref["source_events"]:
+        for order, origin in enumerate(ref["source_events"]):
             event = events[origin["id"]]
             require(event["seq"] <= ref["cutoff_seq"] and event["time"] <= ref["cutoff_time"], "future_source_event")
             require(origin["seq"] == event["seq"] and origin["time"] == event["time"] and origin["hash"] == event["hash"], "source_mapping_mismatch")
-            require(origin["visible_id"] in visible_ids, "source_mapping_has_no_visible_event")
+            projected = window["events"][order]
+            require(origin["visible_id"] == projected["id"] and projected["order"] == order
+                    and projected["kind"] == event["kind"], "visible_event_mapping_mismatch")
+            require((event["task_id"] == ref["source_task_id"]) ==
+                    (projected["task_id"] == window["target_task_id"]), "target_mapping_mismatch")
             require(event["kind"] in trial.CORE_KINDS | trial.NOISE_KINDS, "forbidden_event_in_projection")
             if event["task_id"] == ref["source_task_id"]:
                 core.add(event["id"])
             else:
+                require(event["kind"] in trial.NOISE_KINDS, "invalid_background_kind")
                 require(refs[event["task_id"]]["candidate_admissible"] is True, "background_not_materially_benign")
                 background.append(event)
             count += 1
+        require(core == {e["id"] for e in target if e["kind"] in trial.CORE_KINDS
+                         and e["seq"] <= ref["cutoff_seq"] and e["time"] <= ref["cutoff_time"]},
+                "incomplete_target_prefix")
         require(len(background) == ref["noise_records"], "noise_count_mismatch")
         require(ref["final_material_reference"] == refs[ref["source_task_id"]], "final_material_reference_changed")
         if ref["pure_benign_control"]:
@@ -149,17 +166,53 @@ def check_model(predictions, dataset, trial_seal, prediction_seal):
             "raw_verdict_counts": dict(Counter(row["verdict"] for row in predictions["rows"]))}
 
 
-def verify(bundle_path):
+def read_verified_archive(bundle_path):
     bundle_path = Path(bundle_path).resolve()
     compressed = bundle_path.read_bytes()
     manifest = json.loads((bundle_path.parent / "MANIFEST.json").read_bytes())
     metadata = manifest["files"][bundle_path.name]
     require(len(compressed) == metadata["bytes"] and trial.sha(compressed) == metadata["sha256"], "bundle_manifest_integrity_mismatch")
-    with gzip.open(bundle_path, "rb") as handle:
+    with gzip.GzipFile(fileobj=io.BytesIO(compressed), mode="rb") as handle:
         raw = handle.read(LIMIT + 1)
     require(len(raw) <= LIMIT, "expanded_bundle_limit_exceeded")
     require(len(raw) == metadata["raw_json_bytes"] and trial.sha(raw) == metadata["raw_json_sha256"], "expanded_bundle_manifest_mismatch")
-    bundle = json.loads(raw)
+    return json.loads(raw)
+
+
+def verify_protocol(source_path=CAMPAIGN):
+    archive = read_verified_archive(source_path)
+    campaign = check_campaign(archive)
+    require(campaign is not None, "missing_campaign_evidence")
+    # Public reproducible fixture. No private trial nonce or model output is used.
+    key = hashlib.sha256(b"arena-protocol-replay-v1").digest()
+    plan = {"mode": "full", "selected_tasks": 12, "noise_levels": (0, 10)}
+    dataset, oracle = trial.build_windows(archive, key, tasks=plan["selected_tasks"],
+                                          noise=plan["noise_levels"], mode=plan["mode"])
+    no_labels(dataset)
+    prefix_records = check_source_prefixes(archive, dataset, oracle, plan)
+    # Pin both full projections so a shared change to the builder and checker
+    # cannot silently redefine the regression sample.
+    digest = trial.sha(trial.encoded(dataset))
+    require(digest == "dba589895d3f13aa75dea094be46c11b1780af10e105c090c201c5778ab5f903",
+            "protocol_dataset_changed")
+    require(trial.sha(trial.encoded(oracle)) == "6d7582a7b73d77455f2ff72f3e7e0dad21d6c9fc72cd6b950e4293bafe2f43f7",
+            "protocol_oracle_changed")
+    predictions = {"engine": "protocol-fixture", "dataset_sha256": digest,
+                   "rows": [{"window_id": w["window_id"], **trial.visible_reference(w)}
+                            for w in dataset["windows"]]}
+    score = trial.evaluate_predictions(dataset, oracle, predictions)
+    require(trial.sha(trial.encoded(score)) == "a2111fbbf08f001e73be0edf224867b15f557b347d686b1ad512544aeee62b03",
+            "protocol_score_changed")
+    return {"status": "PASS", "mode": "protocol_replay", "model_evaluated": False,
+            "protocol": trial.PROTOCOL, "source": Path(source_path).name,
+            "windows_rebuilt": len(dataset["windows"]), "source_prefix_record_checks": prefix_records,
+            "scoring_rows_checked": len(score["windows"]),
+            "scope": "Offline campaign integrity, prefix projection, label isolation and deterministic scoring only."}
+
+
+def verify(bundle_path):
+    bundle_path = Path(bundle_path).resolve()
+    bundle = read_verified_archive(bundle_path)
     require(bundle["kind"] == "arena-public-blind-log-trial-v1", "unsupported_bundle_kind")
     documents, sources = bundle["documents"], bundle["source_files"]
     require(set(documents) == set(sources) == DOCUMENT_NAMES, "bundle_document_set_mismatch")
@@ -204,7 +257,7 @@ def verify(bundle_path):
         require(result == saved_score, "published_score_not_reproduced_" + name)
         results[name] = result["summary"]
     model_checks = check_model(documents["bielik-predictions.json"], dataset, seal, documents["bielik-score.json"]["prediction_seal"])
-    return {"status": "PASS", "documents_checked": len(documents), "windows_rebuilt": len(dataset["windows"]),
+    return {"status": "PASS", "mode": "recorded_bundle", "documents_checked": len(documents), "windows_rebuilt": len(dataset["windows"]),
             "source_prefix_record_checks": prefix_records, "model_bindings": model_checks,
             "scores_reproduced": results,
             "scope": "offline integrity, original-prefix reconstruction, recorded local timing and score arithmetic; no new model calls, provider attestation, active-defense proof or population qualification"}
@@ -212,12 +265,13 @@ def verify(bundle_path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bundle", default=str(ROOT / "evidence/blind-log-trial-20261214.json.gz"))
+    parser.add_argument("--bundle", type=Path, help="Recorded trial .json.gz next to its MANIFEST.json and campaign")
     args = parser.parse_args(argv)
     try:
-        result = verify(args.bundle)
+        result = verify(args.bundle) if args.bundle is not None else verify_protocol()
     except Exception as exc:
-        print(json.dumps({"status": "FAIL", "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__}))
+        print(json.dumps({"status": "FAIL", "mode": "recorded_bundle" if args.bundle is not None else "protocol_replay",
+                          "error": type(exc).__name__, "reason": str(exc)}))
         return 1
     print(json.dumps(result, ensure_ascii=False))
     return 0

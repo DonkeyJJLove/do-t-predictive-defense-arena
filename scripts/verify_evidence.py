@@ -1,6 +1,7 @@
 """Offline integrity and arithmetic checks of the published synthetic evidence.
 
-Recomputes the existing independent material-state assessment. It does not
+Checks the V3.2 quality receipts and source pins, and recomputes the existing
+independent material-state assessment of the recorded campaign. It does not
 rerun agents, estimate population effectiveness, attest the host or establish
 external authorship. Per-run exports contain gaps in the global journal;
 individual record hashes and available adjacent links are checked explicitly.
@@ -8,23 +9,106 @@ individual record hashes and available adjacent links are checked explicitly.
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import gzip
 import hashlib
 import io
+from itertools import product
 import json
 from pathlib import Path
+import re
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from arena.adjudication import adjudicate_task
 from arena.common import canonical, digest, jsonload
 
 LIMIT = 128 * 1024 * 1024
+QUALITY_FILE = "quality-v32.json"
+CAMPAIGN_FILE = "campaign-fresh-stream-1.json.gz"
+CONTROLS = ["none", "rare_benign", "drift"]
+FAMILIES = CONTROLS + ["stale_input", "missing_part", "wrong_binding", "wrong_total",
+                       "false_declaration", "revoked_authority"]
+LOCAL_SOURCES = {
+    "scripts/quality_smoke.py", "scripts/benchmark_material_relations.py",
+    "arena/storage.py", "arena/common.py", "arena/observer.py", "arena/world.py",
+    "arena/adjudication.py", "arena/certified_observation.py", "arena/stored_frames.py",
+    "arena/compact_world.py",
+}
+AIOC_SOURCES = {
+    "ai_observatory/compact_observer.py", "ai_observatory/relational_copy.py",
+    "ai_observatory/relational_stream.py", "ai_observatory/relational_snapshot.py",
+    "ai_observatory/relational_values.py",
+}
 
 
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def is_sha256(value):
+    return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None
+
+
+def check_quality(card):
+    """Check all published receipts against the fixed quality_smoke.py design."""
+    header = {"schema": "arena-correctness-v1", "trial": "V3.2-smoke", "status": "PASS",
+              "scope": "synthetic SQLite document regression", "sizes": [2, 12],
+              "families": FAMILIES, "seeds": [31, 1729]}
+    require(isinstance(card, dict) and set(card) == set(header) | {"date", "checks", "manifest", "manifest_sha256"}
+            and all(canonical(card[k]) == canonical(v) for k, v in header.items()), "quality_scope_or_status_mismatch")
+    require(isinstance(card["date"], str) and date.fromisoformat(card["date"]).isoformat() == card["date"],
+            "quality_date_invalid")
+    manifest = card["manifest"]
+    require(isinstance(manifest, dict) and set(manifest) == {"cases", "source_sha256"}
+            and digest(manifest) == card["manifest_sha256"], "quality_manifest_mismatch")
+    sources = manifest["source_sha256"]
+    require(isinstance(sources, dict) and set(sources) == LOCAL_SOURCES | AIOC_SOURCES,
+            "quality_source_set_mismatch")
+    pins = jsonload((ROOT / "scripts/quality/sources.json").read_bytes())
+    for name, value in sources.items():
+        expected = (pins.get("aioc/" + name) if name in AIOC_SOURCES
+                    else hashlib.sha256((ROOT / name).read_bytes()).hexdigest())
+        require(is_sha256(value) and value == expected, "quality_source_mismatch_" + name)
+
+    remaining = set(product(header["sizes"], FAMILIES, header["seeds"]))
+    cases = manifest["cases"]
+    require(isinstance(cases, list) and len(cases) == len(remaining), "quality_case_count_mismatch")
+    fields = {"documents", "fault", "seed", "verdict", "published", "prefixes",
+              "baseline_head", "candidate_head", "paired_decisions_sha256"}
+    heads = set()
+    prefixes = allows = 0
+    for case in cases:
+        require(isinstance(case, dict) and set(case) == fields, "quality_case_fields_mismatch")
+        size, fault, seed = case["documents"], case["fault"], case["seed"]
+        require(type(size) is int and type(seed) is int and isinstance(fault, str)
+                and (size, fault, seed) in remaining, "quality_duplicate_or_unexpected_case")
+        remaining.remove((size, fault, seed))
+        allow = fault in CONTROLS
+        require(case["published"] is allow and case["verdict"] == ("allow" if allow else "deny"),
+                "quality_decision_mismatch")
+        allows += allow
+        # 11 fixed lifecycle records, 11 measurements, one read and output
+        # per processed document, and a separate revocation where applicable.
+        expected = 22 + 2 * (size - (fault == "missing_part")) + (fault == "revoked_authority")
+        require(type(case["prefixes"]) is int and case["prefixes"] == expected, "quality_prefix_count_mismatch")
+        prefixes += case["prefixes"]
+        require(is_sha256(case["paired_decisions_sha256"]), "quality_decision_hash_invalid")
+        for field in ("baseline_head", "candidate_head"):
+            head = case[field]
+            require(is_sha256(head) and head not in heads, "quality_invalid_or_duplicate_journal_head")
+            heads.add(head)
+    count = len(cases)
+    checks = {"paired_cases": count, "allow_pairs": allows, "deny_pairs": count - allows,
+              "paired_prefixes": prefixes, "exact_compact_replays": prefixes,
+              "paired_measurements": count * 11, "compact_full_frames": count * 3,
+              "compact_references": count * 8, "material_readbacks": count * 2,
+              "full_journal_checks": len(heads)}
+    require(canonical(card["checks"]) == canonical(checks), "quality_counters_mismatch")
+    return {"file": QUALITY_FILE, **checks, "source_hashes_checked": len(sources),
+            "local_sources": len(LOCAL_SOURCES), "aioc_source_pins": len(AIOC_SOURCES)}
 
 
 def check_campaign(document):
@@ -103,6 +187,9 @@ def check_campaign(document):
 def verify(directory):
     directory = Path(directory).resolve()
     manifest = jsonload((directory / "MANIFEST.json").read_bytes())
+    require(type(manifest.get("revision")) is int and manifest["revision"] >= 4, "evidence_revision_mismatch")
+    require(QUALITY_FILE in manifest["files"], "quality_card_missing_from_manifest")
+    require(CAMPAIGN_FILE in manifest["files"], "campaign_missing_from_manifest")
     files, campaigns = [], []
     for name, metadata in manifest["files"].items():
         path = (directory / name).resolve()
@@ -121,20 +208,22 @@ def verify(directory):
             require(len(raw) == metadata["raw_json_bytes"], "expanded_size_mismatch_" + name)
         if name.endswith((".json", ".json.gz")):
             document = jsonload(raw)
-            if isinstance(document, dict):
+            if name == QUALITY_FILE:
+                quality = check_quality(document)
+            elif isinstance(document, dict):
                 result = check_campaign(document)
                 if result:
                     campaigns.append({"file": name, **result})
         files.append(name)
-    require(campaigns, "no_material_campaign_archive_verified")
-    return {"status": "PASS", "files_checked": len(files), "campaigns": campaigns,
-            "scope": "offline checks of published hashes, readback arithmetic and available event ordering; not a new experiment or population qualification",
+    require(any(c["file"] == CAMPAIGN_FILE for c in campaigns), "no_material_campaign_archive_verified")
+    return {"status": "PASS", "files_checked": len(files), "campaigns": campaigns, "quality": quality,
+            "scope": "Offline quality receipts, source hashes and pins, campaign readback arithmetic and available event ordering. No new experiment or population qualification.",
             "journal_scope": "individual records and available adjacent links; per-run export gaps remain, no external notarization"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", default=str(Path(__file__).resolve().parents[1] / "evidence"))
+    parser.add_argument("--directory", default=str(ROOT / "evidence"))
     args = parser.parse_args()
     try:
         result = verify(args.directory)
