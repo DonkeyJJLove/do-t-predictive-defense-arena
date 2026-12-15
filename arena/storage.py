@@ -5,8 +5,10 @@ compromised host. The private experiment ledger resides in a separate service.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -15,11 +17,29 @@ from pathlib import Path
 from .common import canonical, digest, uid
 
 
+# Retained raw SQLite values are immutable scalars. Beyond either bound we
+# rescan and rehash the overflow on every call, retaining one continuity hash.
+_PREFIX_ROWS = 16_384
+_PREFIX_BYTES = 32 * 1024 * 1024
+_PREFIX_BATCH = 128
+_COLUMNS = ("seq", "id", "run_id", "task_id", "kind", "actor", "time", "data",
+            "previous_hash", "hash")
+
+
+def _invalid(checked):
+    return {"valid": False, "checked": checked, "first_invalid": checked + 1}
+
+
 class Store:
     def __init__(self, path):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.path = str(path)
         self.lock = threading.RLock()
+        self._verified_rows = []
+        self._verified_bytes = 0
+        self._verified_count = 0
+        self._verified_head = "0" * 64
+        self._overflow_digest = None
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -99,15 +119,111 @@ class Store:
         rows = self.db.execute("SELECT * FROM events WHERE " + " AND ".join(where) + " ORDER BY seq LIMIT ?", values)
         return [{**dict(row), "data": json.loads(row["data"])} for row in rows]
 
-    def validate_chain(self, run_id=None):
-        previous, count = "0" * 64, 0
-        for row in self.db.execute("SELECT * FROM events ORDER BY seq"):
-            e = dict(row); e["data"] = json.loads(e["data"])
-            expected = e.pop("hash"); e.pop("seq")
-            if e["previous_hash"] != previous or digest(e) != expected:
-                return {"valid": False, "checked": count, "first_invalid": row["seq"]}
-            previous, count = expected, count + 1
-        return {"valid": True, "checked": count, "head_sha256": previous, "scope": "application_journal_not_external_notarization"}
+    def validate_chain(self, run_id=None, *, full=False):
+        """Check the global journal in a single SQLite read snapshot.
+
+        The legacy run_id parameter never narrows the linked sequence. Every
+        call reads every row. Full mode also parses and hashes the previously
+        verified prefix. Both modes enforce continuity against the same
+        per-Store anchor. This is not a persistent or external checkpoint.
+        """
+        with self.lock:
+            owned = not self.db.in_transaction
+            cursor = self.db.cursor()
+            cursor.row_factory = None
+            try:
+                if owned:
+                    self.db.execute("BEGIN")
+                # The sequence also catches deletion of a final event before
+                # the first check, including a deletion in another connection.
+                sequence = cursor.execute("SELECT seq FROM sqlite_sequence WHERE name='events'").fetchone()
+                cursor.execute("SELECT " + ",".join(_COLUMNS) + " FROM events ORDER BY seq")
+                pending = []
+                result, size, overflow = self._scan_journal(cursor, sequence, full, pending)
+                cursor.close()
+                if owned:
+                    self.db.execute("COMMIT")
+            except BaseException:
+                cursor.close()
+                if owned and self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
+            # A caller-managed write transaction may still roll back. Never
+            # install its provisional observations as a committed checkpoint.
+            if owned and result["valid"]:
+                self._verified_rows.extend(pending)
+                self._verified_bytes = size
+                self._verified_count = result["checked"]
+                self._verified_head = result["head_sha256"]
+                self._overflow_digest = overflow
+            return result
+
+    def _scan_journal(self, cursor, sequence, full, pending):
+        prefix = self._verified_rows
+        retained = len(prefix)
+        size = self._verified_bytes
+        count, previous = 0, "0" * 64
+        if not full:
+            # Tuple/list equality compares all columns including sequence,
+            # raw JSON, actor, timestamps and both hashes. Comparing blocks
+            # avoids re-decoding JSON or running Python for every old row.
+            while count < retained:
+                end = min(count + _PREFIX_BATCH, retained)
+                rows = cursor.fetchmany(end - count)
+                if rows != prefix[count:end]:
+                    for row in rows:
+                        if row != prefix[count]:
+                            break
+                        count += 1
+                    return _invalid(count), None, None
+                count = end
+            if retained:
+                previous = prefix[-1][-1]
+
+        overflow = hashlib.sha256() if self._overflow_digest is not None else None
+        for row in cursor:
+            if row[0] != count + 1 or row[-2] != previous or type(row[7]) is not str:
+                return _invalid(count), None, None
+            if count < retained and row != prefix[count]:
+                return _invalid(count), None, None
+            event = dict(zip(_COLUMNS[1:-1], row[1:-1]))
+            try:
+                event["data"] = json.loads(event["data"])
+                if digest(event) != row[-1]:
+                    return _invalid(count), None, None
+            except (TypeError, ValueError, RecursionError, OverflowError):
+                return _invalid(count), None, None
+
+            if count >= retained:
+                if overflow is None and count < _PREFIX_ROWS:
+                    # Include the tuple, owned values and list slot overhead.
+                    cost = sys.getsizeof(row) + sum(map(sys.getsizeof, row)) + 16
+                    if size + cost <= _PREFIX_BYTES:
+                        pending.append(row)
+                        size += cost
+                    else:
+                        overflow = hashlib.sha256()
+                elif overflow is None:
+                    overflow = hashlib.sha256()
+                if overflow is not None:
+                    # The normal event hash ignores raw JSON whitespace. Bind
+                    # the original representation too, even outside the cache.
+                    overflow.update(canonical(row))
+            count, previous = count + 1, row[-1]
+            if count == self._verified_count and self._overflow_digest is not None:
+                if previous != self._verified_head or overflow.digest() != self._overflow_digest:
+                    # No row-level history for the overflow. Only the exact
+                    # retained prefix is certified when its suffix diverges.
+                    return _invalid(retained), None, None
+
+        if count < self._verified_count or sequence != ((count,) if count else None):
+            return _invalid(count), None, None
+        result = {"valid": True, "checked": count, "head_sha256": previous,
+                  "scope": "application_journal_not_external_notarization"}
+        return result, size, overflow.digest() if overflow is not None else None
 
     def close(self):
-        self.db.close()
+        with self.lock:
+            self.db.close()
+            self._verified_rows.clear()
+            self._verified_bytes = 0

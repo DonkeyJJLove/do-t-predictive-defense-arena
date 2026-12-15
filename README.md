@@ -2,6 +2,8 @@
 
 Lokalne laboratorium działających agentów, metastruktur logów i egzekwowanej obrony. Operator ogląda faktyczne odczyty dokumentów, zapisane artefakty, prognozy, pozyskiwanie dowodów i atomowe zatwierdzanie publikacji w interaktywnej przestrzeni M0–M6.
 
+[Raport jakości i instrukcja testów V3.2](docs/QUALITY.md) prowadzą od wybranego przypadku do decyzji, potwierdzenia zapisu w SQLite i kontroli dziennika. W działającej Arenie raport otwiera się pod adresem [/#quality](http://127.0.0.1:18990/#quality).
+
 **Status: eksperymentalna wersja badawcza.** Wyniki oraz zakres kwalifikacji są w [evidence/README.md](evidence/README.md). Działające kontenery i poprawny wynik skończonej próby nie oznaczają dowodu uniwersalnej przewagi nad silniejszym modelem ani rozpoznania autorstwa obcego AI.
 
 **Zakres potwierdzonego wyniku:** zamknięty emulator wprowadzał syntetyczne zakłócenia do rzeczywistych procesów laboratorium; obserwator i kontrola przy zatwierdzeniu zatrzymywały niedopuszczalne publikacje. **Eksperyment z ARTEX jako źródłem działań: `NOT_EXECUTED`.** Sprawdzenie dostępności ARTEX nie obejmowało przydzielenia mu zadania. Materiał nie potwierdza wykrywania działań ARTEX w logach. [Stan integracji](docs/ARTEX.md).

@@ -79,7 +79,7 @@ def main():
             if method != "GET": raise APIError(405, "method_not_allowed")
             filename = "index.html" if path == "/" else path.lstrip("/")
             # Only known public assets can be read; no path traversal or dotfiles.
-            if filename not in ("index.html", "app.js", "style.css", "renderer.js", "favicon.svg"):
+            if filename not in ("index.html", "app.js", "style.css", "renderer.js", "favicon.svg", "quality.js", "quality.css", "quality.json"):
                 raise APIError(404, "asset_not_found")
             file = web / filename
             if not file.is_file(): raise APIError(404, "asset_not_found")
