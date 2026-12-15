@@ -2,7 +2,7 @@
 
 Stan przeglądu źródeł: 14 grudnia 2026 r. Arena łączy istniejące mechanizmy z nową, odrębną aplikacją laboratoryjną. Wyniki wcześniejszych badań nie są wynikami Areny. Status uruchomienia, rzeczywiste użycie modeli i skuteczność ochrony ustala się z artefaktów konkretnego przebiegu.
 
-W [próbie V3.2](QUALITY.md) użyto dodatkowo [AIOC w rewizji 3e21bdc](https://github.com/DonkeyJJLove/ai-observability-cyclometer/tree/3e21bdcdbb9c58daccd636b3f7d1b37d6b40dfeb). Dokładne skróty 15 plików użytych do porównania zawiera pole `manifest.source_sha256` w [raporcie](../evidence/quality-v32.json). Poniższa tabela opisuje pochodzenie składników wbudowanych w Arenę.
+[Konfiguracja testów](QUALITY.md) odnosi się do odrębnie pobieranej wersji AIOC. Poniższa tabela opisuje pochodzenie składników wbudowanych w Arenę.
 
 ## Przypięte źródła
 

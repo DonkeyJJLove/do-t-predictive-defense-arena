@@ -1,4 +1,4 @@
-"""Offline integrity and arithmetic checks of the published synthetic evidence.
+"""Offline checks for the source tree or an explicitly supplied local archive.
 
 Checks the V3.2 quality receipts and source pins, and recomputes the existing
 independent material-state assessment of the recorded campaign. It does not
@@ -53,7 +53,7 @@ def is_sha256(value):
 
 
 def check_quality(card):
-    """Check all published receipts against the fixed quality_smoke.py design."""
+    """Check all local receipts against the fixed quality_smoke.py design."""
     header = {"schema": "arena-correctness-v1", "trial": "V3.2-smoke", "status": "PASS",
               "scope": "synthetic SQLite document regression", "sizes": [2, 12],
               "families": FAMILIES, "seeds": [31, 1729]}
@@ -221,12 +221,23 @@ def verify(directory):
             "journal_scope": "individual records and available adjacent links; per-run export gaps remain, no external notarization"}
 
 
+def check_source_tree():
+    from scripts.blind_protocol_fixture import generate_campaign
+    directory = ROOT / "evidence"
+    unexpected = [path for path in directory.iterdir() if path.name not in {"README.md", "private"}]
+    require(not unexpected, "operator_evidence_outside_private_directory")
+    counts = check_campaign(generate_campaign())
+    require(counts and counts["tasks"] and counts["events"] and not counts["journal_gaps"],
+            "incomplete_in_memory_fixture")
+    return {"status": "PASS", "mode": "source_tree_and_in_memory_fixture", "product_qualification": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", default=str(ROOT / "evidence"))
+    parser.add_argument("--directory", help="Check a local evidence archive with its full manifest")
     args = parser.parse_args()
     try:
-        result = verify(args.directory)
+        result = verify(args.directory) if args.directory is not None else check_source_tree()
     except Exception as exc:
         print(json.dumps({"status": "FAIL", "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__}))
         return 1

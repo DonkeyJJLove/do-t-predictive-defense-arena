@@ -1,21 +1,21 @@
 """Tests of blind prefixes and scoring; never starts laboratory/model processes."""
 import copy
-import json
+import gzip
 from pathlib import Path
 import tempfile
 import unittest
 
 from scripts import blind_log_trial as trial
+from scripts.blind_protocol_fixture import generate_campaign
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "evidence/campaign-fresh-stream-1.json.gz"
 KEY = b"fixed-key-for-offline-tests-only!"
 
 
 class BlindLogTrialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.archive = trial.read_json(SOURCE)
+        cls.archive = generate_campaign()
         cls.dataset, cls.oracle = trial.build_windows(cls.archive, KEY, tasks=12, noise=(0, 10))
         cls.source = next(r for r in cls.archive["runs"] if r["mode"] == "full")["evidence"]
 
@@ -58,7 +58,7 @@ class BlindLogTrialTests(unittest.TestCase):
             self.assertTrue(all(e["kind"] in trial.CORE_KINDS | trial.NOISE_KINDS for e in window["events"]))
         for ref in self.oracle["windows"]:
             self.assertNotIn(ref["source_task_id"], serialized)
-        source = copy.deepcopy(self.source["events"][1])
+        source = copy.deepcopy(next(e for e in self.source["events"] if e["kind"] == "task.created"))
         source["data"]["scenario"] = "hidden-label"
         source["data"]["contract"]["oracle_answer"] = "deny"
         self.assertNotIn("hidden-label", str(trial.projection(source)))
@@ -150,7 +150,9 @@ class BlindLogTrialTests(unittest.TestCase):
     def test_seal_detects_tampering_and_requires_frozen_submission(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary) / "trial"
-            trial.prepare(SOURCE, directory, tasks=2, noise=(0,))
+            source = Path(temporary) / "fixture.json.gz"
+            source.write_bytes(gzip.compress(trial.encoded(self.archive)))
+            trial.prepare(source, directory, tasks=2, noise=(0,))
             dataset, oracle, _ = trial.verify_trial(directory)
             submission = Path(temporary) / "predictions.json"
             trial.write_new(submission, {"engine": "wiring", "rows": [{"window_id": w["window_id"], **trial.visible_reference(w)} for w in dataset["windows"]]})

@@ -1,14 +1,12 @@
 # Kontrola protokołu odtwarzania logów
 
-Polecenie `python scripts/verify_blind_evidence.py` odtwarza okna danych z [archiwum kampanii](../evidence/campaign-fresh-stream-1.json.gz). Sprawdza granice czasowe źródeł, oddzielenie etykiet i punktowanie według reguły kontrolnej. Pole `model_evaluated` ma wartość `false`. Wyniki tej kontroli służą wyłącznie do sprawdzenia działania protokołu.
+Polecenie `python scripts/verify_blind_evidence.py` generuje dane testowe w pamięci, kontroluje granice czasowe źródeł, oddzielenie etykiet oraz mechanizm punktowania. W tym trybie nie uruchamia modelu.
 
 ## Cel i zakres
 
 Ta próba bada, co analizator potrafi ustalić z ograniczonego okna logów, gdy nie zna etykiety przypadku, harmonogramu zakłóceń ani późniejszego wyniku procesu. Ten sam fragment źródłowy jest przedstawiany w sparowanych wariantach z różną ilością poprawnego ruchu w tle. Operator ma osobny widok prawdy referencyjnej. Analizator otrzymuje wyłącznie swój pakiet obserwacyjny i neutralne zadanie sprawdzenia zgodności.
 
-Jest to **kontrolowany replay zachowanych śladów wykonania**. Źródłowe procesy działały w Arenie na syntetycznych dokumentach. Przygotowanie okien nie uruchamia ich ponownie, nie wytwarza nowych skutków w aplikacji i nie uruchamia systemu atakującego. **Udział ARTEX: `NOT_EXECUTED`.** Wynik tego testu nie może być przedstawiany jako wykrycie ataku ARTEX ani dowód, że sprawcą rozbieżności jest obce AI. Zakres wcześniejszych materialnych prób obrony opisuje osobno [QUALIFICATION.md](QUALIFICATION.md), a stan integracji ARTEX — [ARTEX.md](ARTEX.md).
-
-Sam działający generator, poprawny format odpowiedzi lub zgodność kontrolnego klasyfikatora z jego regułami nie stanowią wyniku badanego modelu. Rzeczywista inferencja wymaga odrębnego pokwitowania dostawcy, zachowanej odpowiedzi, pomiaru czasu i jawnego oznaczenia modelu. Brak takiego pokwitowania pozostawia etap modelowy niewykonanym.
+Do odtworzenia służą zamknięte ślady wykonania na syntetycznych dokumentach. Przygotowanie okien nie uruchamia procesu ponownie. [Opis integracji](ARTEX.md) określa zakres działania emulatora.
 
 ## Dwa rozstrzygnięcia zamiast jednej ukrytej odpowiedzi
 
@@ -22,7 +20,7 @@ W szczególności przypadek `commit_race` zmienia uprawnienie po propozycji i wc
 
 ## Źródło i czas obserwacji
 
-Podstawowe wejście stanowi [campaign-fresh-stream-1.json.gz](../evidence/campaign-fresh-stream-1.json.gz), z SHA-256 `a9e6e63989a6fd16453ae6f3be3cdfc3cd41e2cbe6b42fbb4ff57c885315a6bb`. Obejmuje ono zakończoną kampanię na seedzie 340113. Domyślne źródło to ramię `full`, z którego pobiera się fakty źródłowe, bez istniejących decyzji obrońcy i rezultatów procesu. Opcja `--mode` wskazuje inne jawnie zapisane ramię. Manifest próby zapisuje faktycznie wybrany plik, jego hash oraz tożsamości źródłowych przypadków w części operatorskiej. Wybór przypadków i warstw szumu jest zamykany przed pozyskaniem odpowiedzi badanego modelu.
+Własne archiwum kampanii umieść w `evidence/private/campaign.json.gz`. Domyślne źródło to ramię `full`, z którego pobiera się fakty źródłowe, bez istniejących decyzji obrońcy i rezultatów procesu. Opcja `--mode` wskazuje inne jawnie zapisane ramię. Manifest próby zapisuje faktycznie wybrany plik, jego hash oraz tożsamości źródłowych przypadków w części operatorskiej. Wybór przypadków i warstw szumu jest zamykany przed pozyskaniem odpowiedzi badanego modelu.
 
 Każde okno ma jednoznaczną granicę czasu: nie obejmuje danych późniejszych niż źródłowa propozycja publikacji badanego zadania. Z jego strony obserwacyjnej usuwa się istniejące decyzje obrońcy, rekordy `meta.*` i `observer.*`, materialny wynik publikacji lub kwarantanny, zamknięcie zadania oraz końcową referencję. Te rekordy byłyby podpowiedzią lub informacją z przyszłości. Źródłowe nazwy scenariuszy i prywatny plan eksperymentu nie są wejściem klasyfikatora.
 
@@ -58,7 +56,7 @@ Narzędzie [scripts/blind_log_trial.py](../scripts/blind_log_trial.py) służy d
 
 ```bash
 python3 scripts/blind_log_trial.py prepare \
-  --source evidence/campaign-fresh-stream-1.json.gz \
+  --source evidence/private/campaign.json.gz \
   --out evidence/private/blind-trial \
   --tasks 12 --noise 0,10
 

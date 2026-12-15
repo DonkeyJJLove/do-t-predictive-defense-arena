@@ -1,9 +1,5 @@
 # Cyklometr V3.2 w lokalnej Arenie
 
-## Sprawdzony przebieg z 15 grudnia 2026 r.
-
-W [raporcie V3.2](../evidence/quality-v32.json) każda z 36 par zawiera pokwitowanie decyzji, skutek publikacji i skróty końcowe dwóch dzienników. [Zestawienie wyników](QUALIFICATION.md) objaśnia grupy przypadków. Do odczytu gotowego raportu wystarczy skopiować go do `web/quality.json` przed zbudowaniem obrazu, zgodnie z [instrukcją uruchomienia](../README.md#uruchomienie). Własne raporty zapisuj pod inną nazwą.
-
 ## Odczyt raportu operatora
 
 Po uruchomieniu Areny otwórz [Raport jakości](http://127.0.0.1:18990/#quality) z górnej belki lub inspektora. Możesz zmienić język między polskim i angielskim. Na telefonie skróty prowadzą do sterowania, sceny, historii i inspektora. Zamknięcie raportu przywraca poprzedni widok.
@@ -12,7 +8,7 @@ Raport opisuje ukończoną próbę. Jego otwarcie nie uruchamia agentów ani now
 
 W sekcji **Sprawdź dowód dla wybranego przypadku** wybierz rodzinę, liczbę dokumentów i ziarno. Dostaniesz skutek zapisu, liczbę porównanych stanów, skrót sekwencji ocen i końcowe skróty obu dzienników. Dwa poprawnie działające warianty mogą mieć różne skróty dziennika, bo tworzą własne identyfikatory i czasy. JSON do pobrania zawiera cały zestaw pokwitowań. Czasów nie wyprowadza się z liczby odwołań.
 
-## Niezależne odtworzenie całej próby
+## Uruchomienie testu lokalnego
 
 Wymagany jest Python od 3.11 w środowisku Linux lub WSL. Moduł porównawczy korzysta z biblioteki standardowej, w tym z unixowego modułu `resource`. Umieść katalogi repozytoriów obok siebie. Wersję [AI Observability Cyclometer](https://github.com/DonkeyJJLove/ai-observability-cyclometer/tree/3e21bdcdbb9c58daccd636b3f7d1b37d6b40dfeb) wyznacza zestaw skrótów [sources.json](../scripts/quality/sources.json). Wykonaj z katalogu głównego Areny.
 

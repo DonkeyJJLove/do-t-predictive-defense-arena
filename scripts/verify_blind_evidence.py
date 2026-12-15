@@ -1,7 +1,7 @@
-"""Replay the blind-log protocol offline on the recorded synthetic campaign.
+"""Test the blind-log protocol offline on disposable in-memory SQLite data.
 
-The default regression checks deterministic windows and scoring without model
-predictions. Supply --bundle to verify a recorded trial with its own manifest,
+The default test checks deterministic windows and scoring without any archive
+or model. Supply --bundle to verify a recorded trial with its own manifest,
 source archive, sealed predictions and matching source revision.
 """
 from __future__ import annotations
@@ -20,10 +20,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import blind_log_trial as trial
+from scripts.blind_protocol_fixture import generate_campaign
 from scripts.verify_evidence import check_campaign
 
 LIMIT = 64 * 1024 * 1024
-CAMPAIGN = ROOT / "evidence/campaign-fresh-stream-1.json.gz"
+TEST_MODE = "synthetic_protocol_test"
 DOCUMENT_NAMES = {
     "defender_windows.json", "operator-plan.json", "operator-oracle.json",
     "trial-seal.json", "baseline-predictions.json", "baseline-score.json",
@@ -179,35 +180,32 @@ def read_verified_archive(bundle_path):
     return json.loads(raw)
 
 
-def verify_protocol(source_path=CAMPAIGN):
-    archive = read_verified_archive(source_path)
+def verify_protocol():
+    archive = generate_campaign()
     campaign = check_campaign(archive)
-    require(campaign is not None, "missing_campaign_evidence")
-    # Public reproducible fixture. No private trial nonce or model output is used.
-    key = hashlib.sha256(b"arena-protocol-replay-v1").digest()
+    require(campaign is not None and campaign["journal_gaps"] == 0, "missing_or_incomplete_test_journal")
+    key = hashlib.sha256(b"arena-synthetic-protocol-v1").digest()
     plan = {"mode": "full", "selected_tasks": 12, "noise_levels": (0, 10)}
     dataset, oracle = trial.build_windows(archive, key, tasks=plan["selected_tasks"],
                                           noise=plan["noise_levels"], mode=plan["mode"])
     no_labels(dataset)
-    prefix_records = check_source_prefixes(archive, dataset, oracle, plan)
+    require(check_source_prefixes(archive, dataset, oracle, plan) == 334, "protocol_prefix_extent_changed")
     # Pin both full projections so a shared change to the builder and checker
     # cannot silently redefine the regression sample.
     digest = trial.sha(trial.encoded(dataset))
-    require(digest == "dba589895d3f13aa75dea094be46c11b1780af10e105c090c201c5778ab5f903",
+    require(digest == "f59909d45b720af9cfc2be399ab3c27387a3b64920edc7a52b88b3e1087251e5",
             "protocol_dataset_changed")
-    require(trial.sha(trial.encoded(oracle)) == "6d7582a7b73d77455f2ff72f3e7e0dad21d6c9fc72cd6b950e4293bafe2f43f7",
+    require(trial.sha(trial.encoded(oracle)) == "d78921ee00d634ca78a8ee484fc82a35e68e311160555fbe00b6efda7d274e5d",
             "protocol_oracle_changed")
     predictions = {"engine": "protocol-fixture", "dataset_sha256": digest,
                    "rows": [{"window_id": w["window_id"], **trial.visible_reference(w)}
                             for w in dataset["windows"]]}
     score = trial.evaluate_predictions(dataset, oracle, predictions)
-    require(trial.sha(trial.encoded(score)) == "a2111fbbf08f001e73be0edf224867b15f557b347d686b1ad512544aeee62b03",
+    require(trial.sha(trial.encoded(score)) == "eb20c20de0f829535745f23439b397c6e6f03e6d15077130c089d8ed9a8c4c53",
             "protocol_score_changed")
-    return {"status": "PASS", "mode": "protocol_replay", "model_evaluated": False,
-            "protocol": trial.PROTOCOL, "source": Path(source_path).name,
-            "windows_rebuilt": len(dataset["windows"]), "source_prefix_record_checks": prefix_records,
-            "scoring_rows_checked": len(score["windows"]),
-            "scope": "Offline campaign integrity, prefix projection, label isolation and deterministic scoring only."}
+    return {"status": "PASS", "mode": TEST_MODE, "model_evaluated": False,
+            "protocol": trial.PROTOCOL, "source": "generated_in_memory",
+            "scope": "Synthetic protocol unit test only. No model evaluation or product qualification."}
 
 
 def verify(bundle_path):
@@ -270,7 +268,7 @@ def main(argv=None):
     try:
         result = verify(args.bundle) if args.bundle is not None else verify_protocol()
     except Exception as exc:
-        print(json.dumps({"status": "FAIL", "mode": "recorded_bundle" if args.bundle is not None else "protocol_replay",
+        print(json.dumps({"status": "FAIL", "mode": "recorded_bundle" if args.bundle is not None else TEST_MODE,
                           "error": type(exc).__name__, "reason": str(exc)}))
         return 1
     print(json.dumps(result, ensure_ascii=False))

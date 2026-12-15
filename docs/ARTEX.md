@@ -1,6 +1,6 @@
 # Zakres danych i rola adaptera ARTEX
 
-Potwierdzone wyniki dotyczą scenariuszy dokumentowych Areny. ARTEX pozostaje poza zakresem tych pomiarów.
+Źródłem przypadków testowych jest własny katalog dokumentowy Areny.
 
 Arena przyjmuje wyłącznie zamknięty katalog syntetycznych zakłóceń opisany w `arena/experiment.py`. Harmonogram i seed istnieją w osobnym wolumenie `truth-data`; obrońca nie ma do nich poświadczeń ani połączenia z interfejsem operatorskim. Dostęp do endpointu prawdy jest możliwy dopiero po zakończeniu biegu.
 

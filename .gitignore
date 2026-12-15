@@ -15,3 +15,7 @@ evidence/private/
 /web/quality.json
 
 /quality-local.json
+
+# Operator data stays local.
+/evidence/*
+!/evidence/README.md

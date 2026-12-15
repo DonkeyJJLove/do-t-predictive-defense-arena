@@ -2,35 +2,21 @@
 
 Arena pozwala prześledzić drogę raportu od odczytu dokumentów do publikacji. Cyklometr łączy wymagania zadania, deklaracje wykonawcy i pomiary. Operator może sprawdzić, na jakich dowodach oparto decyzję i co ostatecznie zapisano w bazie.
 
-## Potwierdzone wyniki
+## Zakres repozytorium
 
-**Cyklometr V3.2 poprawnie rozstrzygnął 36 z 36 par przypadków.** W obu wariantach obserwatora opublikowano 12 poprawnych raportów i zatrzymano 24 niespełniające warunków. Wszystkie 72 odczyty z SQLite potwierdziły oczekiwany skutek. W 1292 porównaniach po kolejnych zdarzeniach zgadzały się decyzje i role źródeł. [Raport ze wszystkimi pokwitowaniami](evidence/quality-v32.json) · [Odtworzenie testu](docs/QUALITY.md)
-
-**W oddzielnej kampanii oba tryby z kontrolą przy zapisie ochroniły po 22 z 22 procesów.** W każdym z nich 14 niedopuszczalnych publikacji zostało zatrzymanych, a wszystkie 8 poprawnych raportów trafiło do magazynu. W dwóch przypadkach o zatrzymaniu zdecydowało ponowne sprawdzenie uprawnienia w transakcji. [Przebieg i zakres porównania](docs/QUALIFICATION.md) · [Dane sześciu trybów](evidence/campaign-fresh-stream-1-summary.json)
-
-Obie próby dotyczą deterministycznego przetwarzania syntetycznych dokumentów. Wyniki opisują zgodność decyzji i skutków w tych zbiorach. Porównanie modeli językowych i koszty obliczeń leżą poza tym zakresem.
-
-[Raport jakości w lokalnej Arenie](http://127.0.0.1:18990/#quality) pozwala wybrać konkretny przypadek i sprawdzić jego pokwitowanie. [Indeks dowodów](evidence/README.md) zawiera też instrukcję kontroli bez uruchamiania usług.
-
-![Rzeczywisty widok Areny na MOON: metawarstwy, własne agenty, historia wiedzy i inspektor dowodów](docs/screenshots/arena.png)
-
-Zrzut pochodzi z działającej przeglądarki na MOON, po zakończeniu rzeczywistej próby 22 procesów. Scena i liczniki wynikają z zapisów tego przebiegu. [Protokół weryfikacji interfejsu](docs/UI_VERIFICATION.md) zawiera wynik 20 z 20 kontroli, surowy raport i sposób powtórzenia sprawdzenia.
+To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania na syntetycznych dokumentach. Testy jednostkowe sprawdzają kontrakty implementacji. Kwalifikacja produktu wymaga odrębnej oceny zgodnie z [protokołem](docs/PROTOCOL.md). Raporty operatora pozostają w środowisku lokalnym.
 
 ## Uruchomienie
 
-Wymagany jest działający Docker z Compose. Aby wyświetlić kartę opublikowanej próby, skopiuj ją przed pierwszą budową obrazu. Jeśli masz już własną kartę, poniższe polecenia ją zachowają.
-
-W PowerShell uruchom w katalogu repozytorium
+Wymagany jest Docker z Compose. W katalogu repozytorium uruchom w PowerShell
 
 ```powershell
-if (!(Test-Path web/quality.json)) { Copy-Item evidence/quality-v32.json web/quality.json }
 .\lab.ps1 up
 ```
 
 W systemie Linux lub macOS z Pythonem 3.11 lub nowszym wykonaj
 
 ```bash
-test -e web/quality.json || cp evidence/quality-v32.json web/quality.json
 make up
 ```
 
@@ -111,10 +97,8 @@ python scripts/campaign.py --url http://127.0.0.1:18990 --tasks 22 --modes full,
 
 Powyższa kampania domyślnie używa deterministycznego wariantu agentów. Aby zbadać rzeczywiste wywołania dostępnego modelu, dodaj `--model --alias bielik` albo `--model --alias gpt-oss`. Skrypt zapisuje plan przed startem i materiał po zamknięciu każdego przebiegu. Jego wyniki wymagają interpretacji zgodnej z protokołem; kolejne próby w tym samym środowisku mogą korzystać z rozwiniętej pamięci obserwatora.
 
-Interfejs został sprawdzony w rzeczywistej przeglądarce na MOON: **20/20 kontroli**, bez zarejestrowanych błędów JavaScript i odpowiedzi HTTP ≥ 400. Obejmowały one zgodność licznika procesów z API, siedem warstw, inspekcję hipotez i źródeł, historyczną granicę wiedzy, prawdę po zakończeniu oraz widok mobilny o szerokości 390 px. To wynik weryfikacji interfejsu, odrębny od kwalifikacji FPR/FNR lub przewagi operacyjnej. [Dokumentacja weryfikacji WWW](docs/UI_VERIFICATION.md) wskazuje surowy raport oraz przenośny skrypt [scripts/browser_verify.cjs](scripts/browser_verify.cjs), który uruchamia własną przeglądarkę z osobnym profilem.
+Do weryfikacji interfejsu użyj [scripts/browser_verify.cjs](scripts/browser_verify.cjs). [Instrukcja testów lokalnych](docs/QUALITY.md) opisuje generowanie raportu w prywatnym katalogu. Zasady przechowywania wyników określa [instrukcja operatora](evidence/README.md).
 
 Dokumentacja architektury i integracji znajduje się w [docs/INTEGRATION.md](docs/INTEGRATION.md), protokół w [docs/PROTOCOL.md](docs/PROTOCOL.md), a źródła i przypięte hashe w [docs/SOURCE_PROVENANCE.json](docs/SOURCE_PROVENANCE.json). Interfejs umożliwia eksport dowodów konkretnej próby. W eksportach nie ma sekretów ani rzeczywistych dokumentów; występują wyłącznie dane syntetyczne. Prywatne pomiary operacyjne hosta nie należą do publicznego repozytorium.
 
 Kod jest udostępniony na warunkach [licencji badawczej autora](LICENSE); zachowano oryginalną licencję i pochodzenie wykorzystanych komponentów. Wersja i konfiguracja są częścią każdego wyniku badawczego.
-
-[Rozdział o Arenie w zbiorze writeups](https://github.com/DonkeyJJLove/writeups/tree/master/badania/predictive-observability/etapy/2026-12-14-defense-arena) opisuje test i sposób niezależnego porównania wszystkich 36 pokwitowań.
