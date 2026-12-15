@@ -4,7 +4,9 @@ Arena pozwala prześledzić drogę raportu od odczytu dokumentów do publikacji.
 
 ## Zakres repozytorium
 
-To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania na syntetycznych dokumentach. Testy jednostkowe sprawdzają kontrakty implementacji. Kwalifikacja produktu wymaga odrębnej oceny zgodnie z [protokołem](docs/PROTOCOL.md). Raporty operatora pozostają w środowisku lokalnym.
+To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania na syntetycznych dokumentach. Testy jednostkowe sprawdzają kontrakty implementacji. Kwalifikacja produktu wymaga odrębnej oceny zgodnie z [protokołem](docs/PROTOCOL.md). Zestawienia z badań publikujemy z zakresem próby i statusem kwalifikacji. Surowe dane operatora pozostają lokalne.
+
+**15 grudnia 2026 · [Wyniki Areny i plan próby na hoście Windows](reports/2026-12-15/README.md)** · 396/396 decyzji zgodnych z referencją, 395/396 odpowiedzi zgodnych z pełną instrukcją. Wydanie pozostaje wstrzymane.
 
 ## Uruchomienie
 
