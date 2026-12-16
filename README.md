@@ -8,6 +8,8 @@ To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania n
 
 **15 grudnia 2026 · [Wyniki Areny i plan próby na hoście Windows](reports/2026-12-15/README.md)** · 396/396 decyzji zgodnych z referencją, 395/396 odpowiedzi zgodnych z pełną instrukcją. Wydanie pozostaje wstrzymane.
 
+**Jak sprawdzić, co było wiadomo w chwili decyzji?** W [MOON ŁOŚ 16.0.3 DEV](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md) późniejszy powrót odczytu uzupełnia historię bez zmiany pierwotnego wyniku. W Arenie zastosuj tę samą zasadę przy ocenie publikacji raportu. Oddziel dowody dostępne w momencie decyzji od późniejszego potwierdzenia zapisu. Sprawdź, czy oba dotyczą tej samej wersji raportu. Przykład dotyczy metody oceny. Sekcja ARENA WWW w ŁOSIU i eksperyment tego repozytorium mają osobne wyniki i warunki wydania.
+
 ## Uruchomienie
 
 Wymagany jest Docker z Compose. W katalogu repozytorium uruchom w PowerShell
