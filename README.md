@@ -6,6 +6,10 @@ Arena pozwala prześledzić drogę raportu od odczytu dokumentów do publikacji.
 
 Rozwojowy test mechanizmu pokazuje, że adaptacyjne planowanie wielu odczytów może znaleźć ścieżkę, którą odrzuca zachłanny wybór jednego następnego pomiaru. Wynik jest syntetyczny i nie stanowi dowodu skuteczności cyberobrony ani przewagi nad OpenTelemetry. [Metoda, wynik i odtworzenie](docs/R21-D2-SEQUENTIAL.md).
 
+## R21-D3 — certyfikowane pomijanie odczytów
+
+W jawnym modelu syntetycznym wyprowadzono ścisły warunek zgodności decyzji z pełnym dekoderem dla każdej możliwej kompletacji pominiętych bitów. W 100 tys. sesji nie było różnic decyzji. Przy 64 czujnikach i wysokiej trafności metasygnału liczba logicznych odczytów spadła o 96,92%. Dryf kalibracji może jednak pogorszyć trafność obu dekoderów. Nie jest to pomiar CPU, przewagi nad Collector ani kwalifikacja R21. [Dowód, wyniki i ograniczenia](docs/R21-D3-CERTIFIED-ROUTING.md).
+
 ## Stan weryfikacji R21-D1
 
 Rozbieżność skrótu wyjaśniono: rekonstrukcja bajtów CRLF z wersji LF śledzonej przez Git daje dokładnie historyczny SHA-256. Odtworzono też skróty planu i zbioru danych oraz wszystkie cztery wyniki decyzyjne offline. Surowego eksportu Collectora nie odtworzono niezależnie. [Erratum z rozwiązaniem](docs/R21-D1-ERRATUM.md). R21 nie ma potwierdzonej przewagi, a holdout pozostaje nieotwarty.

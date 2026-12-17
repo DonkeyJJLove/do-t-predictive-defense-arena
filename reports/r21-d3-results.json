@@ -1,0 +1,137 @@
+{
+  "exhaustive": {
+    "certified_checks": 25088,
+    "decision_mismatches": 0,
+    "distinct_model_vectors": 17920,
+    "unresolved_budget_checks": 28672
+  },
+  "limitations": [
+    "synthetic latent-route model; known likelihoods and majority-weight scout",
+    "read counts are not measured CPU, memory, or end-to-end latency",
+    "equivalence to a full frozen decoder does not establish accuracy under drift",
+    "a comparator using the same certificates can match this policy",
+    "no collector, live MOON, external validation or R21 holdout"
+  ],
+  "relevant_sensor_accuracy": "0.99",
+  "scenarios": [
+    {
+      "abstention_share": 0.0,
+      "actual_scout_accuracy_pct": 98,
+      "calibrated_scout_accuracy_pct": 98,
+      "certified_reads_including_scout": 50000,
+      "decision_mismatches": 0,
+      "fnr_all_positive_sessions": 0.020071971211515393,
+      "fpr_all_negative_sessions": 0.018807523009203683,
+      "full_and_certified_metrics": {
+        "abstain": 0,
+        "fn": 251,
+        "fp": 235,
+        "negative": 12511,
+        "negative_abstain": 0,
+        "negatives": 12495,
+        "positive": 12489,
+        "positive_abstain": 0,
+        "positives": 12505
+      },
+      "full_reads_including_scout": 225000,
+      "max_reads_including_scout": 2,
+      "positive_not_resolved_share": 0.020071971211515393,
+      "read_reduction_pct": 77.77777777777779,
+      "seed": 2026121801,
+      "sensors": 8,
+      "sessions": 25000,
+      "unresolved_with_two_total_read_cap": 0
+    },
+    {
+      "abstention_share": 0.0,
+      "actual_scout_accuracy_pct": 98,
+      "calibrated_scout_accuracy_pct": 98,
+      "certified_reads_including_scout": 50000,
+      "decision_mismatches": 0,
+      "fnr_all_positive_sessions": 0.021298742893746496,
+      "fpr_all_negative_sessions": 0.020142274798177602,
+      "full_and_certified_metrics": {
+        "abstain": 0,
+        "fn": 266,
+        "fp": 252,
+        "negative": 12525,
+        "negative_abstain": 0,
+        "negatives": 12511,
+        "positive": 12475,
+        "positive_abstain": 0,
+        "positives": 12489
+      },
+      "full_reads_including_scout": 1625000,
+      "max_reads_including_scout": 2,
+      "positive_not_resolved_share": 0.021298742893746496,
+      "read_reduction_pct": 96.92307692307692,
+      "seed": 2026121802,
+      "sensors": 64,
+      "sessions": 25000,
+      "unresolved_with_two_total_read_cap": 0
+    },
+    {
+      "abstention_share": 1.0,
+      "actual_scout_accuracy_pct": 60,
+      "calibrated_scout_accuracy_pct": 60,
+      "certified_reads_including_scout": 799660,
+      "decision_mismatches": 0,
+      "fnr_all_positive_sessions": 0.0,
+      "fpr_all_negative_sessions": 0.0,
+      "full_and_certified_metrics": {
+        "abstain": 25000,
+        "fn": 0,
+        "fp": 0,
+        "negative": 0,
+        "negative_abstain": 12501,
+        "negatives": 12501,
+        "positive": 0,
+        "positive_abstain": 12499,
+        "positives": 12499
+      },
+      "full_reads_including_scout": 1625000,
+      "max_reads_including_scout": 60,
+      "positive_not_resolved_share": 1.0,
+      "read_reduction_pct": 50.79015384615384,
+      "seed": 2026121803,
+      "sensors": 64,
+      "sessions": 25000,
+      "unresolved_with_two_total_read_cap": 25000
+    },
+    {
+      "abstention_share": 0.0,
+      "actual_scout_accuracy_pct": 60,
+      "calibrated_scout_accuracy_pct": 98,
+      "certified_reads_including_scout": 50000,
+      "decision_mismatches": 0,
+      "fnr_all_positive_sessions": 0.2099558410276997,
+      "fpr_all_negative_sessions": 0.20836986847349542,
+      "full_and_certified_metrics": {
+        "abstain": 0,
+        "fn": 2615,
+        "fp": 2614,
+        "negative": 12546,
+        "negative_abstain": 0,
+        "negatives": 12545,
+        "positive": 12454,
+        "positive_abstain": 0,
+        "positives": 12455
+      },
+      "full_reads_including_scout": 1625000,
+      "max_reads_including_scout": 2,
+      "positive_not_resolved_share": 0.2099558410276997,
+      "read_reduction_pct": 96.92307692307692,
+      "seed": 2026121804,
+      "sensors": 64,
+      "sessions": 25000,
+      "unresolved_with_two_total_read_cap": 0
+    }
+  ],
+  "source_sha256": {
+    "arena/certified_routing.py": "aff118d4ac4a167f1092298f3c93be180117c333c2745bd2e401b59e5daf0b76",
+    "scripts/r21_d3_routing.py": "be4cfc648d948952774bb77e04891d7615599c340e7afc42cafaa4cd5eb3adf1"
+  },
+  "status": "SYNTHETIC_MODEL_DECISION_EQUIVALENCE_NOT_VALIDATION",
+  "study": "R21-D3",
+  "threshold": "0.90"
+}
