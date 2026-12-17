@@ -117,7 +117,7 @@ R20 pokazuje, że certyfikowana kontynuacja może ograniczyć CPU planowania bez
 
 ## R21 readiness tooling
 
-R21 v0.2 is preregistered, but the comparative experiment has not been run. The separate synthetic D0 check only tested the reinvestment mechanism and tied an equally informed Bayesian baseline; it is not evidence of system advantage. Before validation or final holdout, use the [R21 manifest readiness guide](docs/R21-MANIFEST.md) and run the fail-closed [manifest validator](scripts/r21_manifest_validator.py). A structural pass is not a scientific qualification.
+R21 v0.2 remains preregistered; the comparative experiment has not been run. A proposed v0.3 pre-holdout amendment now requires an identical, hash-pinned input grouping across arms; it is not preregistered until its document, code, tests, and manifest are frozen. The separate synthetic D0 check only tested the reinvestment mechanism and tied an equally informed Bayesian baseline; it is not evidence of system advantage. Before validation or final holdout, use the [R21 manifest readiness guide](docs/R21-MANIFEST.md) and run the fail-closed [manifest validator](scripts/r21_manifest_validator.py). Review the [R21 v0.3 grouping amendment](docs/R21-GROUPING-AMENDMENT-v0.3.md) before freezing a new manifest. A structural pass is not a scientific qualification.
 
 R21 development evidence: [R21-D1 OTel end-to-end check](docs/R21-D1.md). It found no accuracy advantage over the grouped Bayes planner or OTel with an equivalent recipient; the full-cost R21 gate remains unqualified.
 
