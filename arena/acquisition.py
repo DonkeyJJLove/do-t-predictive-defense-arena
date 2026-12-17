@@ -217,5 +217,5 @@ def plan_next_observation(*, posterior: dict[str, float],
             "current_expected_loss": current_risk, "evidence_scope_sha256": evidence_scope_sha256,
             "selected_probe": ranked[0], "ranked_candidates": ranked,
             "rejected_candidates": rejected,
-            "decision_change_probability_is_calibrated": True,
+            "decision_change_probability_source": "caller-qualified-artifacts; scientific calibration not independently attested",
             "scope": "one-step acquisition plan; not an authorization or actor attribution"}
