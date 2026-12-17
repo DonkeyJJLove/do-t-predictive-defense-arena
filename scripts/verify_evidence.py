@@ -225,7 +225,7 @@ def check_source_tree():
     from scripts.blind_protocol_fixture import generate_campaign
     directory = ROOT / "evidence"
     unexpected = [path for path in directory.iterdir() if path.name not in {"README.md", "private"}]
-    require(not unexpected, "operator_evidence_outside_private_directory")
+    require(not unexpected, "operator_evidence_outside_private_directory:" + ",".join(sorted(path.name for path in unexpected)))
     counts = check_campaign(generate_campaign())
     require(counts and counts["tasks"] and counts["events"] and not counts["journal_gaps"],
             "incomplete_in_memory_fixture")
