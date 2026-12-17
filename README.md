@@ -106,3 +106,7 @@ Do weryfikacji interfejsu użyj [scripts/browser_verify.cjs](scripts/browser_ver
 Dokumentacja architektury i integracji znajduje się w [docs/INTEGRATION.md](docs/INTEGRATION.md), protokół w [docs/PROTOCOL.md](docs/PROTOCOL.md), a źródła i przypięte hashe w [docs/SOURCE_PROVENANCE.json](docs/SOURCE_PROVENANCE.json). Interfejs umożliwia eksport dowodów konkretnej próby. W eksportach nie ma sekretów ani rzeczywistych dokumentów; występują wyłącznie dane syntetyczne. Prywatne pomiary operacyjne hosta nie należą do publicznego repozytorium.
 
 Kod jest udostępniony na warunkach [licencji badawczej autora](LICENSE); zachowano oryginalną licencję i pochodzenie wykorzystanych komponentów. Wersja i konfiguracja są częścią każdego wyniku badawczego.
+
+## Najnowsza granica dowodu
+
+R20 pokazuje, że certyfikowana kontynuacja może ograniczyć CPU planowania bez zmiany decyzji względem mocnej referencji w zbadanym modelu. Nie wykazał poprawy jakości rozstrzygnięć wobec tej referencji ani systemowej przewagi obronnej. Kolejne porównanie musi reinwestować zaoszczędzony budżet w dodatkowe, niezależne dowody i osobno mierzyć zrozumienie decyzji przez operatora. [Raport R20](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md).
