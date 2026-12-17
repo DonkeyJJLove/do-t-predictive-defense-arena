@@ -110,3 +110,7 @@ Kod jest udostępniony na warunkach [licencji badawczej autora](LICENSE); zachow
 ## Najnowsza granica dowodu
 
 R20 pokazuje, że certyfikowana kontynuacja może ograniczyć CPU planowania bez zmiany decyzji względem mocnej referencji w zbadanym modelu. Nie wykazał poprawy jakości rozstrzygnięć wobec tej referencji ani systemowej przewagi obronnej. Kolejne porównanie musi reinwestować zaoszczędzony budżet w dodatkowe, niezależne dowody i osobno mierzyć zrozumienie decyzji przez operatora. [Raport R20](https://github.com/DonkeyJJLove/writeups/blob/master/badania/predictive-observability/R20-wyniki-i-koncepcja-kontroli-czlowieka.md).
+
+## R21 readiness tooling
+
+R21 v0.2 is preregistered, but the comparative experiment has not been run. The separate synthetic D0 check only tested the reinvestment mechanism and tied an equally informed Bayesian baseline; it is not evidence of system advantage. Before validation or final holdout, use the [R21 manifest readiness guide](docs/R21-MANIFEST.md) and run the fail-closed [manifest validator](scripts/r21_manifest_validator.py). A structural pass is not a scientific qualification.
