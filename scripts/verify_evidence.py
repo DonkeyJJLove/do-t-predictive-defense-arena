@@ -223,7 +223,11 @@ def verify(directory):
 
 
 def check_r21_d1(card):
-    """Check the public synthetic D1 receipt without treating it as qualification."""
+    """Verify D1 source identity and regenerate its synthetic decision inputs.
+
+    No Collector process runs here. The historical export digest is recorded,
+    but the raw transport output is not available in the source tree.
+    """
     require(isinstance(card, dict) and card.get("study_id") == "R21-D1"
             and card.get("status") == "DEVELOPMENT_COMPLETE_NOT_R21_HOLDOUT",
             "r21_d1_scope_or_status_mismatch")
@@ -235,29 +239,68 @@ def check_r21_d1(card):
             and plan.get("status") == "DEVELOPMENT_ONLY"
             and plan.get("session_count") == card.get("independent_synthetic_sessions") == 400,
             "r21_d1_plan_mismatch")
-    require(is_sha256(card.get("script_sha256"))
-            and card["script_sha256"] == hashlib.sha256((ROOT / "scripts/r21_d1.py").read_bytes()).hexdigest(),
-            "r21_d1_runner_hash_mismatch")
+    recorded = card.get("script_sha256")
+    require(is_sha256(recorded) and plan.get("script_sha256") == recorded,
+            "r21_d1_runner_pin_mismatch")
+    runner = (ROOT / "scripts/r21_d1.py").read_bytes()
+    tracked_sha = hashlib.sha256(runner).hexdigest()
+    if tracked_sha == recorded:
+        runner_match = "EXACT_TRACKED_BYTES"
+    else:
+        # Windows execution used CRLF; Git tracks LF due to .gitattributes.
+        # Verify the exact reconstructed byte stream, without changing the
+        # historical pin or accepting any other source transformation.
+        require(b"\r" not in runner and
+                hashlib.sha256(runner.replace(b"\n", b"\r\n")).hexdigest() == recorded,
+                "r21_d1_runner_hash_mismatch")
+        runner_match = "EXACT_RECONSTRUCTED_CRLF_BYTES"
+
+    from scripts import r21_d1 as d1
+    expected_plan = {
+        "schema": "R21-D1-development-v1", "seed": d1.SEED,
+        "session_count": d1.SESSION_COUNT,
+        "channel_accuracy": {"A": d1.QUALITY_A, "B": d1.QUALITY_B},
+        "threshold": d1.DECISION_THRESHOLD, "otel_version": d1.OTEL_VERSION,
+        "otel_archive_sha256": d1.OTEL_ARCHIVE_SHA256,
+        "label_transport": "truth excluded from OTLP; evaluator-only",
+        "script_sha256": recorded, "status": "DEVELOPMENT_ONLY",
+    }
+    require(plan == expected_plan and card.get("seed") == d1.SEED,
+            "r21_d1_plan_runner_mismatch")
+    # D1 uses its own canonical JSON encoding, including one trailing LF.
     require(is_sha256(card.get("pre_run_plan_sha256"))
-            and card["pre_run_plan_sha256"] == hashlib.sha256(canonical(plan)).hexdigest(),
+            and card["pre_run_plan_sha256"] == d1.sha256(d1.canonical(plan)),
             "r21_d1_plan_hash_mismatch")
-    arms = card.get("arms")
+    sessions = d1.generate_sessions()
+    require(card.get("dataset_sha256") == d1.sha256(d1.canonical(sessions)),
+            "r21_d1_dataset_hash_mismatch")
+    observations = {row["session_id"]: {"A": row["A"], "B": row["B"]}
+                    for row in sessions}
     expected = {"grouped_planner", "no_reinvestment", "r21_reinvestment", "otel_full_path"}
+    arms = card.get("arms")
     require(isinstance(arms, dict) and set(arms) == expected, "r21_d1_arm_set_mismatch")
-    for name, row in arms.items():
-        require(isinstance(row, dict) and row.get("sessions") == 400
-                and row.get("correct_resolutions", -1) + row.get("wrong_resolutions", -1)
-                + row.get("abstentions", -1) == 400,
-                "r21_d1_session_accounting_mismatch_" + name)
-        require(row.get("tp", -1) + row.get("tn", -1) == row.get("correct_resolutions")
-                and row.get("fp", -1) + row.get("fn", -1) == row.get("wrong_resolutions"),
-                "r21_d1_confusion_matrix_mismatch_" + name)
-    require(arms["grouped_planner"] == arms["r21_reinvestment"] == arms["otel_full_path"],
-            "r21_d1_equal_information_comparator_mismatch")
-    require(card.get("paired_difference_pp_vs_otel", {}).get("r21_reinvestment") == 0,
+    for name in sorted(expected):
+        require(arms[name] == d1.arm_metrics(sessions, observations, name),
+                "r21_d1_recomputed_metrics_mismatch_" + name)
+    paired = {name: round(100 * (arms[name]["share_correct_all_sessions"] -
+                               arms["otel_full_path"]["share_correct_all_sessions"]), 3)
+              for name in expected - {"otel_full_path"}}
+    require(card.get("paired_difference_pp_vs_otel") == paired,
             "r21_d1_paired_difference_mismatch")
+    otel = card.get("otel")
+    require(isinstance(otel, dict) and otel.get("distribution") == "otelcol-contrib"
+            and otel.get("version") == d1.OTEL_VERSION
+            and otel.get("archive_sha256") == d1.OTEL_ARCHIVE_SHA256
+            and otel.get("otlp_http_status") in (200, 202)
+            and otel.get("records_received_and_reexported") == 2 * len(sessions)
+            and is_sha256(card.get("collector_export_sha256")),
+            "r21_d1_transport_receipt_shape_mismatch")
     return {"file": R21_D1_FILE, "status": card["status"],
-            "sessions_per_arm": 400, "r21_vs_otel_pp": 0,
+            "runner_identity": runner_match, "tracked_runner_sha256": tracked_sha,
+            "recorded_runner_sha256": recorded,
+            "plan_and_dataset": "HASH_VERIFIED", "synthetic_decisions": "RECOMPUTED",
+            "collector_transport": "RECORDED_NOT_INDEPENDENTLY_REPLAYED",
+            "sessions_per_arm": len(sessions), "r21_vs_otel_pp": paired["r21_reinvestment"],
             "full_cost_budget": "NOT_MEASURED", "final_holdout": "NOT_OPENED"}
 
 

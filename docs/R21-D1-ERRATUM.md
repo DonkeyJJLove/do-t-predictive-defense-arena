@@ -1,4 +1,12 @@
-# R21-D1 erratum — runner hash does not verify
+# R21-D1 erratum — resolved source discrepancy
+
+**Resolution (17 December 2026):** the recorded runner SHA-256 is exactly reproduced by converting the tracked LF text to CRLF bytes. Git blob `104b193184db8b8b989a5deac913975817764ad8` has LF byte SHA-256 `49ca3593c94cd8115b9300ed29715b01018826590da0c97db5d9cec245fcda80` and reconstructed CRLF byte SHA-256 `48349b0676d0231b9ea0d7e45e18a6fcb5d4021707c52d57b28bb5193df0786a`, exactly the historical pin. The earlier LF hash quoted below was incorrect. No source or receipt is rewritten to achieve the match.
+
+The check also regenerates all 400 synthetic sessions and matches the dataset hash and the frozen plan hash (D1 canonical JSON includes a trailing LF). All four arms' aggregate metrics and paired point differences match when the expected source observations are supplied. This is offline reproduction of the synthetic decision calculation, not an independent replay of the Collector transport or verification of its raw historical export. The latter was not retained here. The cost and holdout limitations remain unchanged.
+
+The verifier accepts the tracked exact bytes or the exact CRLF reconstruction only, and rejects other mismatches. It reports the transport limitation explicitly.
+
+## Original notice (superseded by the resolution above)
 
 **Status: the published development receipt is not reproducible from the runner currently tracked in this repository.** This is an evidence-integrity gap. It does not establish that the reported measurements are false, but the repository cannot currently verify that the tracked runner produced them.
 

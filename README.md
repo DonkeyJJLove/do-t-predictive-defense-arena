@@ -8,7 +8,7 @@ Rozwojowy test mechanizmu pokazuje, że adaptacyjne planowanie wielu odczytów m
 
 ## Stan weryfikacji R21-D1
 
-W publicznym pokwitowaniu D1 zapisany SHA-256 runnera różni się od skrótu `scripts/r21_d1.py` w repozytorium. Wyniki D1 są więc historycznym, niezweryfikowanym zapisem rozwojowym; kontrola dowodów celowo zatrzymuje się na tej rozbieżności. [Erratum i warunki odtworzenia](docs/R21-D1-ERRATUM.md). R21 nie ma potwierdzonej przewagi, a holdout pozostaje nieotwarty.
+Rozbieżność skrótu wyjaśniono: rekonstrukcja bajtów CRLF z wersji LF śledzonej przez Git daje dokładnie historyczny SHA-256. Odtworzono też skróty planu i zbioru danych oraz wszystkie cztery wyniki decyzyjne offline. Surowego eksportu Collectora nie odtworzono niezależnie. [Erratum z rozwiązaniem](docs/R21-D1-ERRATUM.md). R21 nie ma potwierdzonej przewagi, a holdout pozostaje nieotwarty.
 
 ## Zakres repozytorium
 
