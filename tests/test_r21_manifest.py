@@ -18,14 +18,22 @@ def make_manifest():
     arms = {
         name: {"repository": f"public/{name}", "commit": "a" * 40,
                "entrypoint": "run", "config_sha256": sha(name + "config"),
-               "image_digest": "sha256:" + sha(name + "image")}
+               "image_digest": "sha256:" + sha(name + "image"),
+               "input_grouping_sha256": sha("frozen input grouping")}
         for name in ("grouped_planner", "cycler_no_reinvestment", "r21_reinvestment", "otel_full_path")
     }
     manifest = {
         "schema_version": 1,
-        "protocol": {"version": "0.2", "path": "R21-protokol.md", "sha256": sha("protocol")},
+        "protocol": {"version": "0.3", "path": "R21-protokol-v0.3.md", "sha256": sha("protocol")},
         "source": {"repository": "public/repo", "commit": "b" * 40, "tree_sha256": sha("tree")},
         "dataset": {"development": {"ids": dev}, "validation": {"ids": val}, "final": {"ids": final},
+                    "grouping": {"unit_definition": "one independently adjudicated session",
+                                 "event_schema_sha256": sha("event schema"),
+                                 "sequence_construction_sha256": sha("frozen input grouping"),
+                                 "boundary_rule_sha256": sha("session boundaries"),
+                                 "temporal_order_rule_sha256": sha("event availability order"),
+                                 "dependence_cluster_rule_sha256": sha("dependence clusters"),
+                                 "split_exclusivity_evidence_sha256": sha("group split audit")},
                     "checksums": {sid: sha(sid) for sid in ids},
                     "label_arbiter": {"name": "independent-adjudicator", "method": "sealed material-state readback",
                                       "isolated_from_decision_system": True,
@@ -107,6 +115,18 @@ class ManifestValidationTests(unittest.TestCase):
         errors = validate_manifest(manifest)
         self.assertIn("budget_caps_must_cover_exact_required_vector", errors)
         self.assertIn("budget_cap_must_be_positive_number:network_bytes", errors)
+
+    def test_grouping_must_be_pinned_identically_for_all_arms(self):
+        manifest = make_manifest()
+        manifest["arms"]["r21_reinvestment"]["input_grouping_sha256"] = sha("different grouping")
+        errors = validate_manifest(manifest)
+        self.assertIn("arm_input_grouping_mismatch:r21_reinvestment", errors)
+
+    def test_grouping_rules_and_independence_audit_are_required(self):
+        manifest = make_manifest()
+        del manifest["dataset"]["grouping"]["dependence_cluster_rule_sha256"]
+        errors = validate_manifest(manifest)
+        self.assertIn("missing:dataset.grouping.dependence_cluster_rule_sha256", errors)
 
 
 if __name__ == "__main__":
