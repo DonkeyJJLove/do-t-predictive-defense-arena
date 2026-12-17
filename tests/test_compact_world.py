@@ -13,7 +13,14 @@ from arena.certified_observation import CertificateError, FULL_QUERIES
 from arena.common import APIError, canonical, digest
 from arena.compact_world import CompactWorld
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-observability-cyclometer"))
+_cyclometer_candidates = (
+    Path(__file__).resolve().parents[2] / "ai-observability-cyclometer",
+    Path(__file__).resolve().parents[1] / "ai-observability-cyclometer",
+)
+_cyclometer_root = next((p for p in _cyclometer_candidates if (p / "ai_observatory").is_dir()), None)
+if _cyclometer_root is None:
+    raise RuntimeError("AI Observability Cyclometer checkout is required for compact-world integration tests")
+sys.path.insert(0, str(_cyclometer_root))
 from ai_observatory.compact_observer import CompactObserver
 from ai_observatory.relational_stream import RelationalStream
 
