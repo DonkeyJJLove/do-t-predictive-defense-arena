@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: DonkeyJJLove/ai-observability-cyclometer
+          ref: 1f6b9ea5fb0d744ec82fb37a4a159568ff6611c3
+          path: ai-observability-cyclometer
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
