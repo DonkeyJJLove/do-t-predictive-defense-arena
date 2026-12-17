@@ -1,0 +1,118 @@
+{
+  "arms": {
+    "grouped_planner": {
+      "abstentions": 121,
+      "correct_resolutions": 272,
+      "fn": 5,
+      "fnr_all_positive_sessions": 0.02336448598130841,
+      "fp": 2,
+      "fpr_all_negative_sessions": 0.010752688172043012,
+      "independent_class_counts": {
+        "negative": 186,
+        "positive": 214
+      },
+      "sessions": 400,
+      "share_correct_all_sessions": 0.68,
+      "tn": 130,
+      "tp": 142,
+      "wrong_resolutions": 7
+    },
+    "no_reinvestment": {
+      "abstentions": 400,
+      "correct_resolutions": 0,
+      "fn": 0,
+      "fnr_all_positive_sessions": 0,
+      "fp": 0,
+      "fpr_all_negative_sessions": 0,
+      "independent_class_counts": {
+        "negative": 186,
+        "positive": 214
+      },
+      "sessions": 400,
+      "share_correct_all_sessions": 0,
+      "tn": 0,
+      "tp": 0,
+      "wrong_resolutions": 0
+    },
+    "otel_full_path": {
+      "abstentions": 121,
+      "correct_resolutions": 272,
+      "fn": 5,
+      "fnr_all_positive_sessions": 0.02336448598130841,
+      "fp": 2,
+      "fpr_all_negative_sessions": 0.010752688172043012,
+      "independent_class_counts": {
+        "negative": 186,
+        "positive": 214
+      },
+      "sessions": 400,
+      "share_correct_all_sessions": 0.68,
+      "tn": 130,
+      "tp": 142,
+      "wrong_resolutions": 7
+    },
+    "r21_reinvestment": {
+      "abstentions": 121,
+      "correct_resolutions": 272,
+      "fn": 5,
+      "fnr_all_positive_sessions": 0.02336448598130841,
+      "fp": 2,
+      "fpr_all_negative_sessions": 0.010752688172043012,
+      "independent_class_counts": {
+        "negative": 186,
+        "positive": 214
+      },
+      "sessions": 400,
+      "share_correct_all_sessions": 0.68,
+      "tn": 130,
+      "tp": 142,
+      "wrong_resolutions": 7
+    }
+  },
+  "collector_export_sha256": "ef0ef746fe6f228dc51dd7096096d035e5e27eb62c42da78c951f40062a29e3b",
+  "dataset_sha256": "cf8bf385abeed7fd5d05dc6d2fea4d2ffe23c041173d08c1dc47dab3bac1bc15",
+  "final_holdout": "NOT_OPENED",
+  "full_cost_budget": {
+    "note": "This development run checks the OTel data path and decisions, not equal whole-system cost.",
+    "status": "NOT_MEASURED"
+  },
+  "independent_synthetic_sessions": 400,
+  "limitations": [
+    "synthetic channels with known reliabilities",
+    "Bayes recipient and R21 have the same two independent observations",
+    "no population FPR/FNR qualification",
+    "not evidence of Windows threat detection"
+  ],
+  "otel": {
+    "archive_sha256": "ef35fd842f49c3627c3b252a4ff59842114753160fd97fdac877b3dc218dd51a",
+    "distribution": "otelcol-contrib",
+    "otlp_http_status": 200,
+    "records_received_and_reexported": 800,
+    "version": "0.167.0"
+  },
+  "paired_difference_pp_vs_otel": {
+    "grouped_planner": 0,
+    "no_reinvestment": -68,
+    "r21_reinvestment": 0
+  },
+  "pre_run_plan": {
+    "channel_accuracy": {
+      "A": 0.75,
+      "B": 0.9
+    },
+    "label_transport": "truth excluded from OTLP; evaluator-only",
+    "otel_archive_sha256": "ef35fd842f49c3627c3b252a4ff59842114753160fd97fdac877b3dc218dd51a",
+    "otel_version": "0.167.0",
+    "schema": "R21-D1-development-v1",
+    "script_sha256": "48349b0676d0231b9ea0d7e45e18a6fcb5d4021707c52d57b28bb5193df0786a",
+    "seed": 20261218,
+    "session_count": 400,
+    "status": "DEVELOPMENT_ONLY",
+    "threshold": 0.9
+  },
+  "pre_run_plan_sha256": "f3d7eb24f647824a078152da19ffdd3510a4315ec12a766ccaa6eebc1959ce69",
+  "script_sha256": "48349b0676d0231b9ea0d7e45e18a6fcb5d4021707c52d57b28bb5193df0786a",
+  "seed": 20261218,
+  "status": "DEVELOPMENT_COMPLETE_NOT_R21_HOLDOUT",
+  "study_id": "R21-D1"
+}
