@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed structural validator for the preregistered R21 v0.2 manifest.
+"""Fail-closed structural validator for the preregistered R21 v0.3 manifest.
 
 This checks that a proposed freeze record contains every required pin. It does
 not inspect labels, certify blinding, validate scientific independence, or
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PROTOCOL_VERSION = "0.2"
+PROTOCOL_VERSION = "0.3"
 ARMS = ("grouped_planner", "cycler_no_reinvestment", "r21_reinvestment", "otel_full_path")
 BUDGET_KEYS = (
     "cpu_core_seconds", "wall_seconds", "peak_rss_bytes", "disk_read_bytes",
@@ -46,6 +46,10 @@ def validate_manifest(m: dict[str, Any]) -> list[str]:
         "schema_version", "protocol.version", "protocol.path", "protocol.sha256",
         "source.repository", "source.commit", "source.tree_sha256",
         "dataset.development.ids", "dataset.validation.ids", "dataset.final.ids",
+        "dataset.grouping.unit_definition", "dataset.grouping.event_schema_sha256",
+        "dataset.grouping.sequence_construction_sha256", "dataset.grouping.boundary_rule_sha256",
+        "dataset.grouping.temporal_order_rule_sha256", "dataset.grouping.dependence_cluster_rule_sha256",
+        "dataset.grouping.split_exclusivity_evidence_sha256",
         "dataset.checksums", "dataset.label_arbiter.name", "dataset.label_arbiter.method",
         "dataset.label_arbiter.isolated_from_decision_system",
         "dataset.label_arbiter.separation_evidence_sha256", "splits.random_seeds",
@@ -71,9 +75,14 @@ def validate_manifest(m: dict[str, Any]) -> list[str]:
     if m.get("schema_version") != 1:
         errors.append("schema_version_must_equal_1")
     if _path(m, "protocol.version") != PROTOCOL_VERSION:
-        errors.append("protocol_version_must_equal_0.2")
+        errors.append("protocol_version_must_equal_0.3")
 
-    for key in ("protocol.sha256", "source.tree_sha256", "dataset.label_arbiter.separation_evidence_sha256",
+    for key in ("protocol.sha256", "source.tree_sha256",
+                "dataset.grouping.event_schema_sha256", "dataset.grouping.sequence_construction_sha256",
+                "dataset.grouping.boundary_rule_sha256", "dataset.grouping.temporal_order_rule_sha256",
+                "dataset.grouping.dependence_cluster_rule_sha256",
+                "dataset.grouping.split_exclusivity_evidence_sha256",
+                "dataset.label_arbiter.separation_evidence_sha256",
                 "competitor.validation_summary_sha256", "otel.receiver_config_sha256",
                 "otel.processor_config_sha256", "otel.exporter_config_sha256",
                 "otel.decision_recipient_config_sha256", "freeze.manifest_sha256"):
@@ -118,14 +127,20 @@ def validate_manifest(m: dict[str, Any]) -> list[str]:
             if not isinstance(spec, dict):
                 errors.append(f"missing_arm:{arm}")
                 continue
-            for field in ("repository", "commit", "entrypoint", "config_sha256", "image_digest"):
+            for field in ("repository", "commit", "entrypoint", "config_sha256", "image_digest",
+                          "input_grouping_sha256"):
                 value = spec.get(field)
                 if not _present(value):
                     errors.append(f"missing:arms.{arm}.{field}")
-                elif field in ("config_sha256", "image_digest"):
+                elif field in ("config_sha256", "image_digest", "input_grouping_sha256"):
                     pattern = SHA256 if field == "config_sha256" else re.compile(r"^sha256:[0-9a-f]{64}$")
+                    if field == "input_grouping_sha256":
+                        pattern = SHA256
                     if not isinstance(value, str) or not pattern.fullmatch(value):
                         errors.append(f"invalid_digest:arms.{arm}.{field}")
+            expected_grouping = _path(m, "dataset.grouping.sequence_construction_sha256")
+            if _present(spec.get("input_grouping_sha256")) and spec.get("input_grouping_sha256") != expected_grouping:
+                errors.append(f"arm_input_grouping_mismatch:{arm}")
     elif _present(arms):
         errors.append("arms_must_be_object")
 
