@@ -6,6 +6,10 @@ Arena pozwala prześledzić drogę raportu od odczytu dokumentów do publikacji.
 
 Rozwojowy test mechanizmu pokazuje, że adaptacyjne planowanie wielu odczytów może znaleźć ścieżkę, którą odrzuca zachłanny wybór jednego następnego pomiaru. Wynik jest syntetyczny i nie stanowi dowodu skuteczności cyberobrony ani przewagi nad OpenTelemetry. [Metoda, wynik i odtworzenie](docs/R21-D2-SEQUENTIAL.md).
 
+## Stan weryfikacji R21-D1
+
+W publicznym pokwitowaniu D1 zapisany SHA-256 runnera różni się od skrótu `scripts/r21_d1.py` w repozytorium. Wyniki D1 są więc historycznym, niezweryfikowanym zapisem rozwojowym; kontrola dowodów celowo zatrzymuje się na tej rozbieżności. [Erratum i warunki odtworzenia](docs/R21-D1-ERRATUM.md). R21 nie ma potwierdzonej przewagi, a holdout pozostaje nieotwarty.
+
 ## Zakres repozytorium
 
 To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania na syntetycznych dokumentach. Testy jednostkowe sprawdzają kontrakty implementacji. Kwalifikacja produktu wymaga odrębnej oceny zgodnie z [protokołem](docs/PROTOCOL.md). Zestawienia z badań publikujemy z zakresem próby i statusem kwalifikacji. Surowe dane operatora pozostają lokalne.
