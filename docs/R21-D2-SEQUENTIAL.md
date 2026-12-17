@@ -18,6 +18,8 @@ To jest dowód mechanizmu dla jawnego, skończonego modelu. Nie mówi, że rzecz
 
 `arena/sequential.py` rozwiązuje skończony problem Bellmana po rozkładzie a posteriori, pozostałym wektorze budżetu i zbiorze już wykorzystanych odczytów. W każdym stanie rozważa zatrzymanie i wszystkie dopuszczalne odczyty, rozgałęzia dalszy plan po możliwych wynikach, dolicza jawny koszt zasobów do oczekiwanej straty i odrzuca każdy ruch przekraczający choć jeden limit. Memoizacja scala identyczne stany. Wynik jest optymalny wyłącznie względem przekazanych priorów, macierzy strat, wiarygodności i cen zasobów. Błędne rozkłady oraz naruszenia budżetu kończą się błędem lub zatrzymaniem.
 
+Maszynowy wynik przebiegu jest zapisany w [`reports/r21-d2-results.json`](../reports/r21-d2-results.json).
+
 ## Odtworzenie
 
 W katalogu R21 uruchom:
