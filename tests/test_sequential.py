@@ -24,9 +24,15 @@ class AdaptivePolicyTests(unittest.TestCase):
                                          "z0": {"A0": .8, "A1": .2, "B0": .2, "B1": .8}})
 
     def test_exact_adaptive_tree_beats_stop_and_one_step_greedy(self):
-        result = optimize_adaptive_policy(prior=self.prior, losses=self.losses,
-            probes=[self.scout, self.sensor0, self.sensor1], resource_budget={"reads": 2, "cpu": 2},
+        probes = [self.scout, self.sensor0, self.sensor1]
+        one_step = optimize_adaptive_policy(prior=self.prior, losses=self.losses,
+            probes=probes, resource_budget={"reads": 1, "cpu": 1},
             resource_prices={"reads": .01, "cpu": .0})
+        result = optimize_adaptive_policy(prior=self.prior, losses=self.losses,
+            probes=probes, resource_budget={"reads": 2, "cpu": 2},
+            resource_prices={"reads": .01, "cpu": .0})
+        self.assertEqual(one_step["policy"]["kind"], "stop")
+        self.assertAlmostEqual(one_step["expected_total_loss"], .5)
         self.assertEqual(result["status"], "OPTIMAL_FOR_DECLARED_FINITE_MODEL")
         self.assertEqual(result["policy"]["kind"], "probe")
         self.assertEqual(result["policy"]["probe_id"], "scout")
