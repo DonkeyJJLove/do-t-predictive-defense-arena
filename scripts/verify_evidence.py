@@ -27,6 +27,7 @@ from arena.common import canonical, digest, jsonload
 LIMIT = 128 * 1024 * 1024
 QUALITY_FILE = "quality-v32.json"
 CAMPAIGN_FILE = "campaign-fresh-stream-1.json.gz"
+R21_D1_FILE = "r21-d1-development.json"
 CONTROLS = ["none", "rare_benign", "drift"]
 FAMILIES = CONTROLS + ["stale_input", "missing_part", "wrong_binding", "wrong_total",
                        "false_declaration", "revoked_authority"]
@@ -221,15 +222,57 @@ def verify(directory):
             "journal_scope": "individual records and available adjacent links; per-run export gaps remain, no external notarization"}
 
 
+def check_r21_d1(card):
+    """Check the public synthetic D1 receipt without treating it as qualification."""
+    require(isinstance(card, dict) and card.get("study_id") == "R21-D1"
+            and card.get("status") == "DEVELOPMENT_COMPLETE_NOT_R21_HOLDOUT",
+            "r21_d1_scope_or_status_mismatch")
+    require(card.get("final_holdout") == "NOT_OPENED"
+            and card.get("full_cost_budget", {}).get("status") == "NOT_MEASURED",
+            "r21_d1_limitations_or_holdout_status_mismatch")
+    plan = card.get("pre_run_plan")
+    require(isinstance(plan, dict) and plan.get("schema") == "R21-D1-development-v1"
+            and plan.get("status") == "DEVELOPMENT_ONLY"
+            and plan.get("session_count") == card.get("independent_synthetic_sessions") == 400,
+            "r21_d1_plan_mismatch")
+    require(is_sha256(card.get("script_sha256"))
+            and card["script_sha256"] == hashlib.sha256((ROOT / "scripts/r21_d1.py").read_bytes()).hexdigest(),
+            "r21_d1_runner_hash_mismatch")
+    require(is_sha256(card.get("pre_run_plan_sha256"))
+            and card["pre_run_plan_sha256"] == hashlib.sha256(canonical(plan)).hexdigest(),
+            "r21_d1_plan_hash_mismatch")
+    arms = card.get("arms")
+    expected = {"grouped_planner", "no_reinvestment", "r21_reinvestment", "otel_full_path"}
+    require(isinstance(arms, dict) and set(arms) == expected, "r21_d1_arm_set_mismatch")
+    for name, row in arms.items():
+        require(isinstance(row, dict) and row.get("sessions") == 400
+                and row.get("correct_resolutions", -1) + row.get("wrong_resolutions", -1)
+                + row.get("abstentions", -1) == 400,
+                "r21_d1_session_accounting_mismatch_" + name)
+        require(row.get("tp", -1) + row.get("tn", -1) == row.get("correct_resolutions")
+                and row.get("fp", -1) + row.get("fn", -1) == row.get("wrong_resolutions"),
+                "r21_d1_confusion_matrix_mismatch_" + name)
+    require(arms["grouped_planner"] == arms["r21_reinvestment"] == arms["otel_full_path"],
+            "r21_d1_equal_information_comparator_mismatch")
+    require(card.get("paired_difference_pp_vs_otel", {}).get("r21_reinvestment") == 0,
+            "r21_d1_paired_difference_mismatch")
+    return {"file": R21_D1_FILE, "status": card["status"],
+            "sessions_per_arm": 400, "r21_vs_otel_pp": 0,
+            "full_cost_budget": "NOT_MEASURED", "final_holdout": "NOT_OPENED"}
+
+
 def check_source_tree():
     from scripts.blind_protocol_fixture import generate_campaign
     directory = ROOT / "evidence"
-    unexpected = [path for path in directory.iterdir() if path.name not in {"README.md", "private"}]
+    unexpected = [path for path in directory.iterdir()
+                  if path.name not in {"README.md", "private", R21_D1_FILE}]
     require(not unexpected, "operator_evidence_outside_private_directory:" + ",".join(sorted(path.name for path in unexpected)))
+    d1 = check_r21_d1(jsonload((directory / R21_D1_FILE).read_bytes()))
     counts = check_campaign(generate_campaign())
     require(counts and counts["tasks"] and counts["events"] and not counts["journal_gaps"],
             "incomplete_in_memory_fixture")
-    return {"status": "PASS", "mode": "source_tree_and_in_memory_fixture", "product_qualification": False}
+    return {"status": "PASS", "mode": "source_tree_and_in_memory_fixture", "product_qualification": False,
+            "r21_d1": d1}
 
 
 def main():
