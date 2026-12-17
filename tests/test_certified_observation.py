@@ -313,7 +313,8 @@ class CertifiedObservationTests(unittest.TestCase):
         self.assertEqual(["CURRENT_JOURNAL_BOUND"]*2,
                          [fresh["journal_binding_status"], revalidated["journal_binding_status"]])
 
-    # Same-connection backup replacement exercises DB-image rebinding safely.\n    def test_same_connection_diverged_equal_revision_backup_restore(self):
+    # Same-connection backup replacement exercises DB-image rebinding safely.
+    def test_same_connection_diverged_equal_revision_backup_restore(self):
         self._fork_restore(False)
 
     def test_other_connection_diverged_equal_revision_backup_restore(self):
