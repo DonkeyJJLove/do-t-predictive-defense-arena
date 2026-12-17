@@ -2,6 +2,10 @@
 
 Arena pozwala prześledzić drogę raportu od odczytu dokumentów do publikacji. Cyklometr łączy wymagania zadania, deklaracje wykonawcy i pomiary. Operator może sprawdzić, na jakich dowodach oparto decyzję i co ostatecznie zapisano w bazie.
 
+## R21-D2 — sekwencyjne pozyskiwanie dowodu
+
+Rozwojowy test mechanizmu pokazuje, że adaptacyjne planowanie wielu odczytów może znaleźć ścieżkę, którą odrzuca zachłanny wybór jednego następnego pomiaru. Wynik jest syntetyczny i nie stanowi dowodu skuteczności cyberobrony ani przewagi nad OpenTelemetry. [Metoda, wynik i odtworzenie](docs/R21-D2-SEQUENTIAL.md).
+
 ## Zakres repozytorium
 
 To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania na syntetycznych dokumentach. Testy jednostkowe sprawdzają kontrakty implementacji. Kwalifikacja produktu wymaga odrębnej oceny zgodnie z [protokołem](docs/PROTOCOL.md). Zestawienia z badań publikujemy z zakresem próby i statusem kwalifikacji. Surowe dane operatora pozostają lokalne.
