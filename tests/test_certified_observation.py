@@ -330,7 +330,7 @@ class CertifiedObservationTests(unittest.TestCase):
             self.acquire(pending)
         self.assertEqual(0, self.world.observation_stats()["retained_cache_tasks"])
 
-    def test_connection_rebinding_and_deserialization_fail_closed(self):
+    def test_connection_rebinding_fails_closed(self):
         _, pending = self.prepare()
         self.acquire(pending)
         original = self.world.store.db
@@ -343,16 +343,21 @@ class CertifiedObservationTests(unittest.TestCase):
             finally:
                 self.world.store.db = original
         self.assertEqual(0, self.world.observation_stats()["retained_cache_tasks"])
+
+    def test_database_deserialization_fails_closed(self):
+        _, pending = self.prepare()
         self.acquire(pending)
-        if hasattr(original, "deserialize"):
-            with closing(sqlite3.connect(Path(self.temporary.name)/"deserialize.sqlite", isolation_level=None)) as source:
-                original.backup(source)
-                source.execute("PRAGMA journal_mode=DELETE")
-                image = source.serialize()
-            original.deserialize(image)
-            with self.assertRaises((CertificateError, sqlite3.DatabaseError)):
-                self.acquire(pending)
-            self.assertEqual(0, self.world.observation_stats()["retained_cache_tasks"])
+        original = self.world.store.db
+        if not hasattr(original, "deserialize") or not hasattr(original, "serialize"):
+            self.skipTest("SQLite connection image APIs are unavailable")
+        with closing(sqlite3.connect(Path(self.temporary.name)/"deserialize.sqlite", isolation_level=None)) as source:
+            original.backup(source)
+            source.execute("PRAGMA journal_mode=DELETE")
+            image = source.serialize()
+        original.deserialize(image)
+        with self.assertRaises((CertificateError, sqlite3.DatabaseError)):
+            self.acquire(pending)
+        self.assertEqual(0, self.world.observation_stats()["retained_cache_tasks"])
 
     def test_schema_tampering_and_nonmonotonic_metadata_fail_closed(self):
         _, pending = self.prepare()
