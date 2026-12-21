@@ -22,6 +22,8 @@ To repozytorium zawiera kod laboratorium oraz procedury sprawdzania działania n
 
 **Jak sprawdzić, co było wiadomo w chwili decyzji?** W [MOON ŁOŚ 16.0.3 DEV](https://github.com/DonkeyJJLove/writeups/blob/6aa64144911dbd9f4137e67bf0a5edaaf8ccc875/badania/predictive-observability/MOON-LOS-16.0.3-DEV.md) późniejszy powrót odczytu uzupełnia historię bez zmiany pierwotnego wyniku. W Arenie zastosuj tę samą zasadę przy ocenie publikacji raportu. Oddziel dowody dostępne w momencie decyzji od późniejszego potwierdzenia zapisu. Sprawdź, czy oba dotyczą tej samej wersji raportu. Przykład dotyczy metody oceny. Sekcja ARENA WWW w ŁOSIU i eksperyment tego repozytorium mają osobne wyniki i warunki wydania.
 
+W [MOON ŁOŚ 16.0.10 DEV](https://github.com/DonkeyJJLove/moon-los/blob/0dcddd6aef9314f5cd8d6b7719ba2f0c307c00c5/R27-RELEASE-16.0.10-DEV.md) K2 porządkuje hipotezy o luce dopiero po otrzymaniu kontekstu. W próbie Areny zapisz czas dostępności każdego dowodu i odrzuć ramkę, która wykorzystuje dane późniejsze od decyzji.
+
 ## Uruchomienie
 
 Wymagany jest Docker z Compose. W katalogu repozytorium uruchom w PowerShell
